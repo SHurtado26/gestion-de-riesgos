@@ -2,7 +2,7 @@
 
 📖 **Versión web (Jupyter Book):** https://shurtado26.github.io/gestion-de-riesgos
 
-**Empresa objetivo:** Organiza OEC · **Estado:** semana 1 terminada (limpieza + EDA) · **Duración estimada:** 4 semanas
+**Empresa objetivo:** Organiza OEC · **Estado:** semana 2 terminada (matriz de riesgos + modelo) · **Duración estimada:** 4 semanas
 
 ## Pregunta problema
 ¿Qué riesgos críticos y qué condiciones concentran los accidentes con **potencial de lesión grave**, se puede predecir ese potencial a partir del reporte, y puede la API de Claude clasificar los reportes sin categoría y redactar el informe de seguimiento?
@@ -52,17 +52,38 @@
 - La tasa de potencial alto es estable entre 2016 (40 %) y 2017 (43 %), lo que permite la validación temporal.
 
 ### Fase 3 – Matriz de riesgos y semáforo (`notebooks/02_matriz_riesgos.ipynb`)
-- Por familia de riesgo crítico (y por sector): **frecuencia** = accidentes por mes; **severidad** = nivel potencial medio y % de potencial alto.
-- Matriz 5 × 5 frecuencia × severidad con semáforo (verde, amarillo, rojo), en la lógica de la GTC 45 / ISO 45001.
-- Salida: tabla de priorización de riesgos y figura de la matriz en `reports/`.
+- Por familia de riesgo crítico, por sector y por planta: **frecuencia** = accidentes por mes (niveles 1–5, cortes que se duplican); **severidad** = % de potencial alto (niveles 1–5, cortes de 20 puntos). Escalas en `src/riesgo.py`.
+- Matriz 5 × 5 frecuencia × severidad con semáforo: verde 1–4, amarillo 5–9, rojo 10–25, en la lógica de la GTC 45 / ISO 45001.
+- Salida: tabla de priorización y matrices interactivas en `reports/figures/`.
+
+**Resultados (semana 2):**
+- En rojo: caídas, proyección de partículas, cargas suspendidas y otros específicos (puntaje 10–12). En amarillo: seis familias; en verde: metal líquido, animales e insectos y cortes.
+- "Sin clasificar" sería la familia de mayor puntaje (15, rojo): es una alarma sobre el sistema de reporte.
+- Con menos de 10 casos, varias severidades son frágiles (el IC permite niveles de 2 a 5).
+- Por planta, la frecuencia sin horas trabajadas no es comparable; por severidad, Local_01 y Local_03 son las prioritarias.
 
 ### Fase 4 – Modelo de potencial alto (`notebooks/03_modelo.ipynb`)
 Pregunta: con los datos del reporte inicial, ¿se puede alertar que un accidente tiene potencial grave?
 - **Validación temporal:** entrenar con 2016 (285 casos), probar con 2017 (140 casos). Nunca usar datos futuros en entrenamiento. Dentro de 2016, validación cruzada estratificada para ajustar hiperparámetros.
-- **Modelo base:** clase mayoritaria y regresión logística solo con variables tabulares (sector, planta, país, tipo de trabajador, riesgo crítico, nivel real, mes).
-- **Modelos candidatos:** regresión logística con TF-IDF de la descripción + tabulares; Random Forest y XGBoost con las mismas variables.
+- **Modelo base:** clase mayoritaria y regresión logística solo con variables tabulares (sector, país, planta, tipo de trabajador, género, familia de riesgo, nivel real, mes, fin de semana).
+- **Modelos candidatos:** regresión logística con TF-IDF de la descripción + tabulares, solo texto, Random Forest y XGBoost. Código en `src/modelos.py`.
+- **Umbral:** el que logra ≥ 80 % de recall en validación cruzada de 2016, aplicado sin cambios a 2017.
 - **Métricas:** recall y precisión de la clase potencial alto (lo grave es no detectarlo), F1, ROC-AUC y PR-AUC, con intervalos por bootstrap.
-- Reportar la mejora en números frente al modelo base e interpretar las variables y palabras más influyentes.
+
+**Resultados (semana 2), prueba en 2017 (140 accidentes, 60 con potencial alto):**
+
+| Modelo | Recall | Precisión | PR-AUC |
+|---|---|---|---|
+| Logística · reporte (base) | 78 % | 70 % | 0,81 |
+| **Logística · reporte + texto (elegido)** | **82 %** (IC 71–92 %) | **70 %** | **0,83** |
+| Logística · solo texto | 73 % | 58 % | 0,61 |
+| Random Forest · reporte + texto | 82 % | 65 % | 0,78 |
+| XGBoost · reporte + texto | 78 % | 60 % | 0,79 |
+| Al azar | – | – | 0,43 |
+
+- El modelo elegido detecta 49 de 60 accidentes con potencial alto revisando la mitad de los reportes.
+- La descripción mejora poco al modelo base y la diferencia no es estadísticamente distinguible.
+- Sin el nivel real, la PR-AUC cae a 0,64 pero detecta más casi graves (79 % frente a 62 %).
 
 ### Fase 5 – Clasificación de riesgos con la API de Claude (`src/classify_claude.py`)
 1. Definir la taxonomía de familias de la Fase 1 en un prompt versionado en `src/prompts/`.
@@ -91,7 +112,7 @@ Pregunta: con los datos del reporte inicial, ¿se puede alertar que un accidente
 - Matriz de riesgos con semáforo y tablero publicado.
 - `reports/informe_riesgos_<mes>.md` generado automáticamente.
 - Líneas para la HV (completar con los resultados reales):
-  - "El modelo detecta el X % de los accidentes con potencial grave, frente a Y % del modelo base."
+  - "Modelo de clasificación con validación temporal que detecta el 82 % de los accidentes con potencial de lesión grave (PR-AUC 0,83 frente a 0,43 al azar)."
   - "La clasificación con Claude coincide con la etiqueta experta en el X % de los casos y asigna categoría al Z % de los reportes sin clasificar."
 
 ## Cómo ejecutarlo

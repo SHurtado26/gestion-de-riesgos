@@ -18,7 +18,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
   - ¿Qué riesgos y qué condiciones concentran los accidentes con **potencial de lesión grave**?
   - ¿Se puede **predecir ese potencial** a partir del reporte inicial?
   - ¿Puede la **API de Claude** clasificar los reportes sin categoría y **redactar el informe de seguimiento**?
-- Herramientas: `Python`, `pandas`, `scikit-learn`, `statsmodels` y la API de Claude.
+- Herramientas: `Python`, `pandas`, `scikit-learn`, `XGBoost`, `statsmodels`, `Plotly` y la API de Claude.
 - Pensado para consultoras en gestión de riesgos como **Organiza OEC** (Barranquilla).
 :::
 
@@ -29,6 +29,8 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 - **La minería concentra el riesgo:** 54 % de sus accidentes tiene potencial alto, frente a 26 % en metalurgia y 18 % en otros sectores.
 - **Dos plantas son prioritarias:** Local_01 y Local_03 (61 % de potencial alto cada una).
 - **El 74 % de los accidentes de minería no tiene riesgo crítico asignado**, justo donde más importa clasificarlos.
+- **Cuatro familias de riesgo quedan en rojo** en la matriz frecuencia × severidad: caídas, proyección de partículas, cargas suspendidas y otros específicos.
+- **Un modelo simple detecta 4 de cada 5 accidentes con potencial grave** en datos de 2017 que nunca vio (recall 82 %, PR-AUC 0,83 frente a 0,43 al azar).
 :::
 
 ## Contenido
@@ -37,8 +39,8 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 |---|---|
 | [Metodología](metodologia.md) | ✅ |
 | [1. Análisis exploratorio](notebooks/01_eda.ipynb) | ✅ |
-| 2. Matriz de riesgos y semáforo | En construcción |
-| 3. Modelo de potencial grave | En construcción |
+| [2. Matriz de riesgos y semáforo](notebooks/02_matriz_riesgos.ipynb) | ✅ |
+| [3. Modelo de potencial grave](notebooks/03_modelo.ipynb) | ✅ |
 | 4. Clasificación de riesgos con Claude | En construcción |
 | 5. Informe automático | En construcción |
 

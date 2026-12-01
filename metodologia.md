@@ -33,12 +33,15 @@
 ### Fase 3 – Matriz de riesgos y semáforo
 - Por familia de riesgo y sector: **frecuencia** (accidentes por mes) × **severidad** (nivel potencial medio y % de potencial alto).
 - Matriz 5 × 5 con semáforo verde, amarillo y rojo, en la lógica de la GTC 45 / ISO 45001.
+- [Capítulo 2](notebooks/02_matriz_riesgos.ipynb) · escalas en `src/riesgo.py`.
 
 ### Fase 4 – Modelo de potencial grave
 - **Validación temporal:** entrenar con 2016 (285 casos) y probar con 2017 (140 casos); nunca se usan datos futuros en el entrenamiento.
-- **Modelo base:** regresión logística con las variables del reporte (sector, planta, tipo de trabajador, riesgo crítico, nivel real, mes).
-- **Candidatos:** regresión logística con TF-IDF de la descripción, Random Forest y XGBoost.
+- **Modelo base:** regresión logística con las variables del reporte (sector, país, planta, tipo de trabajador, género, familia de riesgo, nivel real, mes, fin de semana).
+- **Candidatos:** regresión logística con TF-IDF de la descripción, solo texto, Random Forest y XGBoost. Hiperparámetros por validación cruzada dentro de 2016.
+- **Umbral:** el que logra al menos 80 % de recall en la validación de 2016, aplicado sin cambios a 2017.
 - **Métrica principal:** recall de la clase potencial alto (lo grave es no detectarlo), junto con precisión, F1, ROC-AUC y PR-AUC con intervalos por bootstrap.
+- [Capítulo 3](notebooks/03_modelo.ipynb) · código en `src/modelos.py`.
 
 ### Fase 5 – Clasificación de riesgos con la API de Claude
 1. Validar con las 193 descripciones que sí tienen riesgo crítico: exactitud, kappa de Cohen y matriz de confusión.
@@ -53,6 +56,6 @@
 | Semana | Tarea | Estado |
 |---|---|---|
 | 1 | Fases 1 y 2: limpieza, familias de riesgo, análisis exploratorio | ✅ |
-| 2 | Fases 3 y 4: matriz de riesgos y modelo | Pendiente |
+| 2 | Fases 3 y 4: matriz de riesgos y modelo | ✅ |
 | 3 | Fase 5: clasificación con Claude | Pendiente |
 | 4 | Fase 6: informe automático y tablero | Pendiente |

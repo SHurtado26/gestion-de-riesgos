@@ -3,3 +3,5 @@ root: intro
 chapters:
   - file: metodologia
   - file: notebooks/01_eda
+  - file: notebooks/02_matriz_riesgos
+  - file: notebooks/03_modelo
