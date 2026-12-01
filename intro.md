@@ -1,0 +1,45 @@
+# Gestión de riesgos con datos e IA
+
+```{image} _static/portada.png
+:alt: Matriz de riesgos frecuencia por severidad
+:width: 100%
+:align: center
+```
+
+## Santiago Hurtado Jiménez
+
+Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26](https://github.com/SHurtado26)
+
+:::{admonition} Introducción
+:class: tip
+
+- En gestión de riesgos laborales (**ISO 45001**, **GTC 45**) no basta con contar accidentes: hay que **priorizar por lo que pudo pasar**. Un accidente leve con potencial de fatalidad es una alerta que la matriz de riesgos debe capturar.
+- Este proyecto analiza **425 accidentes industriales** reales de 12 plantas de minería y metalurgia y responde tres preguntas:
+  - ¿Qué riesgos y qué condiciones concentran los accidentes con **potencial de lesión grave**?
+  - ¿Se puede **predecir ese potencial** a partir del reporte inicial?
+  - ¿Puede la **API de Claude** clasificar los reportes sin categoría y **redactar el informe de seguimiento**?
+- Herramientas: `Python`, `pandas`, `scikit-learn`, `statsmodels` y la API de Claude.
+- Pensado para consultoras en gestión de riesgos como **Organiza OEC** (Barranquilla).
+:::
+
+:::{admonition} Hallazgos hasta ahora
+:class: important
+
+- **La mitad de los accidentes con potencial grave quedaron como lesiones leves** (90 de 175): un indicador basado solo en la lesión real no los ve.
+- **La minería concentra el riesgo:** 54 % de sus accidentes tiene potencial alto, frente a 26 % en metalurgia y 18 % en otros sectores.
+- **Dos plantas son prioritarias:** Local_01 y Local_03 (61 % de potencial alto cada una).
+- **El 74 % de los accidentes de minería no tiene riesgo crítico asignado**, justo donde más importa clasificarlos.
+:::
+
+## Contenido
+
+| Capítulo | Estado |
+|---|---|
+| [Metodología](metodologia.md) | ✅ |
+| [1. Análisis exploratorio](notebooks/01_eda.ipynb) | ✅ |
+| 2. Matriz de riesgos y semáforo | En construcción |
+| 3. Modelo de potencial grave | En construcción |
+| 4. Clasificación de riesgos con Claude | En construcción |
+| 5. Informe automático | En construcción |
+
+**Datos:** *Industrial Safety and Health Analytics Database* (IHM Stefanini), [Kaggle](https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database). Plantas de Brasil, ene. 2016 – jul. 2017. El proyecto demuestra el método; no describe empresas colombianas.

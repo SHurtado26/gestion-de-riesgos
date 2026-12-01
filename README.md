@@ -1,5 +1,7 @@
 # 02 – Tablero de riesgos con informe automático por IA
 
+📖 **Versión web (Jupyter Book):** https://shurtado26.github.io/gestion-de-riesgos
+
 **Empresa objetivo:** Organiza OEC · **Estado:** semana 1 terminada (limpieza + EDA) · **Duración estimada:** 4 semanas
 
 ## Pregunta problema
@@ -102,6 +104,7 @@ pip install -r requirements.txt
 python src/clean.py
 jupyter notebook notebooks/
 ```
+3. Para construir el libro web localmente: `pip install "jupyter-book<2"` y `jupyter-book build .` (el resultado queda en `_build/html`). En GitHub se publica solo con `.github/workflows/deploy-book.yml`.
 
 ## Resultado
 _(completar al terminar)_
