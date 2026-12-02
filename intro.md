@@ -19,7 +19,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
   - ¿Se puede **predecir ese potencial** a partir del reporte inicial?
   - ¿Puede la **API de Claude** clasificar los reportes sin categoría y **redactar el informe de seguimiento**?
 - Herramientas: `Python`, `pandas`, `scikit-learn`, `XGBoost`, `statsmodels`, `Plotly` y la API de Claude.
-- Pensado para consultoras en gestión de riesgos como **Organiza OEC** (Barranquilla).
+- Es un **proyecto personal e independiente**, pensado para el trabajo de consultoras en gestión de riesgos como **Organiza OEC** (Barranquilla). No fue encargado por Organiza ni usa datos de la empresa ni de sus clientes.
 :::
 
 :::{admonition} Hallazgos
@@ -41,12 +41,12 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 
 | Capítulo | Estado |
 |---|---|
-| [Metodología](metodologia.md) | ✅ |
-| [1. Análisis exploratorio](notebooks/01_eda.ipynb) | ✅ |
-| [2. Matriz de riesgos y semáforo](notebooks/02_matriz_riesgos.ipynb) | ✅ |
-| [3. Modelo de potencial grave](notebooks/03_modelo.ipynb) | ✅ |
-| [4. Clasificación de riesgos con Claude](notebooks/04_clasificacion_claude.ipynb) | ✅ |
-| [5. Informe automático y tablero](notebooks/05_informe_automatico.ipynb) | ✅ |
-| [Conclusiones](conclusiones.md) | ✅ |
+| [Metodología](metodologia.md) | Completado |
+| [1. Análisis exploratorio](notebooks/01_eda.ipynb) | Completado |
+| [2. Matriz de riesgos y semáforo](notebooks/02_matriz_riesgos.ipynb) | Completado |
+| [3. Modelo de potencial grave](notebooks/03_modelo.ipynb) | Completado |
+| [4. Clasificación de riesgos con Claude](notebooks/04_clasificacion_claude.ipynb) | Completado |
+| [5. Informe automático y tablero](notebooks/05_informe_automatico.ipynb) | Completado |
+| [Conclusiones](conclusiones.md) | Completado |
 
 **Datos:** *Industrial Safety and Health Analytics Database* (IHM Stefanini), [Kaggle](https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database). Plantas de Brasil, ene. 2016 – jul. 2017. El proyecto demuestra el método; no describe empresas colombianas.

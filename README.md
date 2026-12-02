@@ -1,13 +1,13 @@
-# 02 – Tablero de riesgos con informe automático por IA
+# Gestión de riesgos con datos e IA
 
 📖 **Versión web (Jupyter Book):** https://shurtado26.github.io/gestion-de-riesgos
 
-**Empresa objetivo:** Organiza OEC · **Estado:** terminado (4 semanas) · **Duración estimada:** 4 semanas
+**Tipo:** proyecto personal e independiente, orientado al trabajo de consultoras de gestión de riesgos como Organiza OEC (no fue encargado por la empresa ni usa sus datos) · **Estado:** terminado (4 semanas) · **Duración estimada:** 4 semanas
 
 ## Pregunta problema
 ¿Qué riesgos críticos y qué condiciones concentran los accidentes con **potencial de lesión grave**, se puede predecir ese potencial a partir del reporte, y puede la API de Claude clasificar los reportes sin categoría y redactar el informe de seguimiento?
 
-**Por qué importa para Organiza:** en gestión de riesgos (ISO 45001, GTC 45) no basta con contar accidentes; hay que priorizar por lo que *pudo* pasar. Un accidente leve con potencial de fatalidad es una alerta que la matriz de riesgos debe capturar.
+**Por qué importa para una consultora de riesgos:** en gestión de riesgos (ISO 45001, GTC 45) no basta con contar accidentes; hay que priorizar por lo que *pudo* pasar. Un accidente leve con potencial de fatalidad es una alerta que la matriz de riesgos debe capturar.
 
 ## Datos
 - **Industrial Safety and Health Analytics Database** (IHM Stefanini), Kaggle: https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database
@@ -114,10 +114,10 @@ Pregunta: con los datos del reporte inicial, ¿se puede alertar que un accidente
 ## Plan
 | Semana | Tarea | Estado |
 |---|---|---|
-| 1 | Fases 1 y 2: limpieza, familias de riesgo, EDA | ✅ |
-| 2 | Fases 3 y 4: matriz de riesgos y modelo de potencial alto | ✅ |
-| 3 | Fase 5: clasificación con la API de Claude y validación | ✅ |
-| 4 | Fase 6: informe automático, tablero, README final y línea para la HV | ✅ |
+| 1 | Fases 1 y 2: limpieza, familias de riesgo, EDA | Completado |
+| 2 | Fases 3 y 4: matriz de riesgos y modelo de potencial alto | Completado |
+| 3 | Fase 5: clasificación con la API de Claude y validación | Completado |
+| 4 | Fase 6: informe automático, tablero, README final y línea para la HV | Completado |
 
 ## Entregables
 - Libro web con 5 capítulos: https://shurtado26.github.io/gestion-de-riesgos
@@ -145,7 +145,7 @@ jupyter notebook notebooks/
 | ¿Puede la IA ordenar los reportes? | Sí: kappa 0,65 frente a la etiqueta experta; asigna categoría al 78 % de los reportes sin clasificar a US$ 0,0003 por reporte | Capítulo 4 |
 | ¿Puede redactar el informe? | Sí, con chequeo de cifras: 112 de 112 verificadas, menos de US$ 0,10 por cliente al mes; requiere revisión humana antes de enviar | Capítulo 5 |
 
-**Hallazgo principal para Organiza:** la mitad de los accidentes con potencial grave quedan registrados como lesiones leves, y más de la mitad de los reportes no tienen riesgo crítico asignado. Al clasificarlos, la matriz de riesgos pasa de cuatro a siete familias en rojo: **la calidad del registro cambia las prioridades**.
+**Hallazgo principal para una consultora de riesgos:** la mitad de los accidentes con potencial grave quedan registrados como lesiones leves, y más de la mitad de los reportes no tienen riesgo crítico asignado. Al clasificarlos, la matriz de riesgos pasa de cuatro a siete familias en rojo: **la calidad del registro cambia las prioridades**.
 
 **Líneas para la hoja de vida:**
 - *Proyecto de gestión de riesgos laborales con datos e IA (Python, scikit-learn, API de Claude): matriz de riesgos GTC 45, modelo que detecta el 82 % de los accidentes con potencial grave y clasificación automática de reportes con acuerdo sustancial con expertos (kappa 0,65). Publicado como libro web interactivo.*
