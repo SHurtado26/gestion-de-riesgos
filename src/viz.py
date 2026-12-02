@@ -54,6 +54,44 @@ def tabla(df: pd.DataFrame, pct=(), decimales=1, formatos=None):
     return st
 
 
+ZONA_COLOR = {"Verde": "#dcfce7", "Amarillo": "#fef9c3", "Rojo": "#fee2e2"}
+
+
+def dibujar_matriz(m, titulo, nombre, alto=720):
+    """Matriz 5 × 5 frecuencia × severidad con cada elemento de `m` en su celda.
+    `m` es la salida de src.riesgo.matriz_riesgos."""
+    import textwrap
+    import numpy as np
+    import plotly.graph_objects as go
+    from src.riesgo import rejilla_puntajes, semaforo
+
+    puntajes = rejilla_puntajes()                    # filas = severidad, columnas = frecuencia
+    zonas = np.vectorize(semaforo)(puntajes)
+    z = np.vectorize({"Verde": 0, "Amarillo": 1, "Rojo": 2}.get)(zonas)
+    texto = [["" for _ in range(5)] for _ in range(5)]
+    hover = [[f"Puntaje {puntajes[s][f]} · {zonas[s][f]}" for f in range(5)] for s in range(5)]
+    for item, r in m.iterrows():
+        s, f = r["severidad"] - 1, r["frecuencia"] - 1
+        marca = "*" if r["pocos_casos"] else ""
+        etiqueta = textwrap.fill(str(item), 13).replace("\n", "<br>")
+        texto[s][f] += ("<br><br>" if texto[s][f] else "") + f"<b>{etiqueta}</b>{marca}"
+        hover[s][f] += (f"<br><b>{item}</b>: {r['n']} accidentes ({r['por_mes']:.2f}/mes), "
+                        f"{r['pct_alto']:.0f} % potencial alto")
+    fig = go.Figure(go.Heatmap(
+        z=z, x=list(range(1, 6)), y=list(range(1, 6)), zmin=0, zmax=2, showscale=False,
+        colorscale=[[0, ZONA_COLOR["Verde"]], [0.5, ZONA_COLOR["Amarillo"]], [1, ZONA_COLOR["Rojo"]]],
+        text=texto, texttemplate="%{text}", textfont=dict(size=10, color=TEXTO),
+        hovertext=hover, hoverinfo="text", xgap=3, ygap=3))
+    fig.update_xaxes(title="Frecuencia →", tickvals=list(range(1, 6)),
+                     ticktext=["1<br>< 0,25/mes", "2<br>0,25–0,5", "3<br>0,5–1", "4<br>1–2", "5<br>> 2/mes"],
+                     showgrid=False)
+    fig.update_yaxes(title="Severidad potencial →", tickvals=list(range(1, 6)),
+                     ticktext=["1 · < 20 %", "2 · 20–40 %", "3 · 40–60 %", "4 · 60–80 %", "5 · ≥ 80 %"],
+                     showgrid=False)
+    estilo(fig, titulo, alto=alto)
+    guardar(fig, nombre)
+
+
 def color_semaforo(valor):
     """Estilo CSS de celda para una etiqueta Verde / Amarillo / Rojo."""
     c = SEMAFORO.get(valor)

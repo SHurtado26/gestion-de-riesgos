@@ -10,3 +10,5 @@ notebook
 ipykernel
 plotly
 xgboost
+anthropic
+python-dotenv

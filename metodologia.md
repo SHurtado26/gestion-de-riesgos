@@ -47,6 +47,8 @@
 1. Validar con las 193 descripciones que sí tienen riesgo crítico: exactitud, kappa de Cohen y matriz de confusión.
 2. Clasificar los 232 reportes sin categoría y revisar a mano una muestra de 30.
 3. Salida estructurada en JSON; prueba previa con 20 casos para medir costo y calidad.
+- **Modelo:** Claude Haiku 5.5 con esfuerzo bajo; piloto de 20 reportes también con Claude Opus 5.5 para comparar. Claude solo ve la descripción.
+- [Capítulo 4](notebooks/04_clasificacion_claude.ipynb) · prompt en `src/prompts/clasificar_riesgo_v1.md`, script en `src/classify_claude.py`.
 
 ### Fase 6 – Informe automático y tablero
 - Python calcula los indicadores del mes y Claude solo redacta el texto; un chequeo automático verifica que cada número del informe coincida con la tabla calculada.
@@ -57,5 +59,5 @@
 |---|---|---|
 | 1 | Fases 1 y 2: limpieza, familias de riesgo, análisis exploratorio | ✅ |
 | 2 | Fases 3 y 4: matriz de riesgos y modelo | ✅ |
-| 3 | Fase 5: clasificación con Claude | Pendiente |
+| 3 | Fase 5: clasificación con Claude | ✅ |
 | 4 | Fase 6: informe automático y tablero | Pendiente |

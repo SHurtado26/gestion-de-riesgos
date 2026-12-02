@@ -73,7 +73,8 @@ DIAS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Doming
 
 def load_raw(path: Path = RAW) -> pd.DataFrame:
     df = pd.read_csv(path)
-    return df.drop(columns=[c for c in df.columns if c.startswith("Unnamed")])
+    # La primera columna es el número de reporte del archivo original: se conserva como id
+    return df.rename(columns={df.columns[0]: "id_reporte"})
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
@@ -95,9 +96,9 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     df["anio"] = df["fecha"].dt.year
     df["mes"] = df["fecha"].dt.month
     df["anio_mes"] = df["fecha"].dt.to_period("M").astype(str)
-    df["dia_semana"] = pd.Categorical(df["fecha"].dt.dayofweek.map(dict(enumerate(DIAS))),
+    df["dia_semana"] = pd.Categorical(df["fecha"].dt.day_of_week.map(dict(enumerate(DIAS))),
                                       categories=DIAS, ordered=True)
-    df["fin_de_semana"] = df["fecha"].dt.dayofweek >= 5
+    df["fin_de_semana"] = df["fecha"].dt.day_of_week >= 5
 
     df["n_palabras"] = df["descripcion"].str.split().str.len()
 

@@ -2,7 +2,7 @@
 
 📖 **Versión web (Jupyter Book):** https://shurtado26.github.io/gestion-de-riesgos
 
-**Empresa objetivo:** Organiza OEC · **Estado:** semana 2 terminada (matriz de riesgos + modelo) · **Duración estimada:** 4 semanas
+**Empresa objetivo:** Organiza OEC · **Estado:** semana 3 terminada (clasificación con la API de Claude) · **Duración estimada:** 4 semanas
 
 ## Pregunta problema
 ¿Qué riesgos críticos y qué condiciones concentran los accidentes con **potencial de lesión grave**, se puede predecir ese potencial a partir del reporte, y puede la API de Claude clasificar los reportes sin categoría y redactar el informe de seguimiento?
@@ -89,10 +89,19 @@ Pregunta: con los datos del reporte inicial, ¿se puede alertar que un accidente
 1. Definir la taxonomía de familias de la Fase 1 en un prompt versionado en `src/prompts/`.
 2. **Validación:** clasificar las 193 descripciones que sí tienen riesgo crítico específico y comparar con la etiqueta original: exactitud, kappa de Cohen y matriz de confusión.
 3. **Aplicación:** clasificar los 232 reportes "Others" y revisar a mano una muestra de 30 para estimar la precisión.
-4. Opcional: pedirle a Claude el nivel potencial (I–VI) y compararlo con el modelo de la Fase 4.
-- Salida estructurada en JSON, temperatura 0, resultados guardados en `data/processed/` para no repetir llamadas.
-- Probar primero con 20 casos para medir costo y calidad antes de correr los 425.
-- Clave en la variable de entorno `ANTHROPIC_API_KEY`; nunca en el repositorio.
+4. Experimento: pedirle a Claude si el evento tenía potencial grave y compararlo con el modelo de la Fase 4.
+- Modelo: Claude Haiku 5.5 con esfuerzo bajo (piloto de 20 reportes también con Claude Opus 5.5). Claude solo ve la descripción.
+- Salida estructurada en JSON con lista cerrada de familias; prompt versionado en `src/prompts/clasificar_riesgo_v1.md`.
+- Resultados guardados en `data/processed/clasificacion_claude.jsonl` (incluido en el repositorio) para no repetir llamadas.
+- Clave en la variable `ANTHROPIC_API_KEY` dentro de un archivo `.env` (ver `.env.example`); nunca en el repositorio.
+
+**Resultados (semana 3):**
+- Acuerdo con la etiqueta experta en 193 reportes: **68 %** (IC 62–75 %), **kappa 0,65** (sustancial). Con confianza "alta", 79 %.
+- Asigna una familia de riesgo al **78 %** de los 232 reportes sin clasificar; entre los que quedan en "Otros específicos" aparecen 18 desprendimientos de roca.
+- Con todos los reportes clasificados, **siete familias pasan a rojo** en la matriz: la matriz original subestimaba el riesgo.
+- Haiku coincide con Opus en 17 de 20 reportes; costo total de la clasificación: **US$ 0,14** (US$ 0,0003 por reporte).
+- Potencial grave sin entrenamiento: recall 87 % pero precisión 52 % en 2017; el modelo entrenado sigue siendo mejor.
+- Pendiente: revisión manual de 30 reportes (`data/processed/revision_manual_claude.csv`).
 
 ### Fase 6 – Informe automático y tablero
 - `src/report.py`: calcula los indicadores del mes (accidentes, % potencial alto, top riesgos, plantas en rojo) y le pasa **solo esas cifras** a Claude para que redacte el informe de seguimiento con recomendaciones. Un chequeo automático verifica que cada número del texto coincida con la tabla calculada.
@@ -113,7 +122,7 @@ Pregunta: con los datos del reporte inicial, ¿se puede alertar que un accidente
 - `reports/informe_riesgos_<mes>.md` generado automáticamente.
 - Líneas para la HV (completar con los resultados reales):
   - "Modelo de clasificación con validación temporal que detecta el 82 % de los accidentes con potencial de lesión grave (PR-AUC 0,83 frente a 0,43 al azar)."
-  - "La clasificación con Claude coincide con la etiqueta experta en el X % de los casos y asigna categoría al Z % de los reportes sin clasificar."
+  - "Clasificación automática de reportes de accidentes con la API de Claude (salida estructurada, prompt versionado): acuerdo sustancial con expertos (kappa 0,65), categoría asignada al 78 % de los reportes sin clasificar, a US$ 0,0003 por reporte."
 
 ## Cómo ejecutarlo
 1. Descargar el dataset desde [Kaggle](https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database) (requiere cuenta) y copiar los dos CSV en `data/raw/`. Los datos no se incluyen en el repositorio.
