@@ -22,7 +22,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 - Pensado para consultoras en gestión de riesgos como **Organiza OEC** (Barranquilla).
 :::
 
-:::{admonition} Hallazgos hasta ahora
+:::{admonition} Hallazgos
 :class: important
 
 - **La mitad de los accidentes con potencial grave quedaron como lesiones leves** (90 de 175): un indicador basado solo en la lesión real no los ve.
@@ -32,6 +32,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 - **Cuatro familias de riesgo quedan en rojo** en la matriz frecuencia × severidad: caídas, proyección de partículas, cargas suspendidas y otros específicos.
 - **Un modelo simple detecta 4 de cada 5 accidentes con potencial grave** en datos de 2017 que nunca vio (recall 82 %, PR-AUC 0,83 frente a 0,43 al azar).
 - **Claude clasifica los reportes con acuerdo sustancial con los expertos** (kappa 0,65) y asigna categoría al 78 % de los reportes sin clasificar, por US$ 0,14 en total. Con esos reportes clasificados, **siete familias de riesgo pasan a rojo**: la matriz original subestimaba el riesgo.
+- **El informe mensual de seguimiento se genera solo:** Python calcula los indicadores, Claude redacta y un chequeo automático verificó las 112 cifras del informe de ejemplo. Todo el proceso cuesta menos de US$ 0,10 por cliente al mes.
 :::
 
 ## Contenido
@@ -43,6 +44,6 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 | [2. Matriz de riesgos y semáforo](notebooks/02_matriz_riesgos.ipynb) | ✅ |
 | [3. Modelo de potencial grave](notebooks/03_modelo.ipynb) | ✅ |
 | [4. Clasificación de riesgos con Claude](notebooks/04_clasificacion_claude.ipynb) | ✅ |
-| 5. Informe automático | En construcción |
+| [5. Informe automático y tablero](notebooks/05_informe_automatico.ipynb) | ✅ |
 
 **Datos:** *Industrial Safety and Health Analytics Database* (IHM Stefanini), [Kaggle](https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database). Plantas de Brasil, ene. 2016 – jul. 2017. El proyecto demuestra el método; no describe empresas colombianas.

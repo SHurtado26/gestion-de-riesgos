@@ -1,0 +1,264 @@
+{
+  "indicadores": {
+    "periodo": "junio de 2017",
+    "accidentes_mes": 20,
+    "promedio_6_meses_anteriores": 23.2,
+    "variacion_vs_promedio_pct": -13.7,
+    "accidentes_potencial_alto_mes": 11,
+    "pct_potencial_alto_mes": 55.0,
+    "pct_potencial_alto_historico": 41.0,
+    "casi_graves_mes": 7,
+    "accidentes_por_sector_mes": {
+      "Mining": 13,
+      "Metals": 4,
+      "Others": 3
+    },
+    "familias_mes": [
+      {
+        "familia": "Proyección de partículas",
+        "accidentes": 4,
+        "potencial_alto": 4
+      },
+      {
+        "familia": "Atrapamiento y presión",
+        "accidentes": 4,
+        "potencial_alto": 2
+      },
+      {
+        "familia": "Caídas",
+        "accidentes": 3,
+        "potencial_alto": 2
+      },
+      {
+        "familia": "Vehículos y equipos móviles",
+        "accidentes": 2,
+        "potencial_alto": 2
+      },
+      {
+        "familia": "Otros específicos",
+        "accidentes": 3,
+        "potencial_alto": 1
+      },
+      {
+        "familia": "Cortes",
+        "accidentes": 2,
+        "potencial_alto": 0
+      },
+      {
+        "familia": "Animales e insectos",
+        "accidentes": 1,
+        "potencial_alto": 0
+      },
+      {
+        "familia": "Sistemas presurizados",
+        "accidentes": 1,
+        "potencial_alto": 0
+      }
+    ],
+    "familias_en_rojo_ultimos_12_meses": [
+      {
+        "familia": "Vehículos y equipos móviles",
+        "puntaje": 16,
+        "accidentes_12_meses": 13,
+        "pct_potencial_alto": 76.9
+      },
+      {
+        "familia": "Energía eléctrica y bloqueo",
+        "puntaje": 15,
+        "accidentes_12_meses": 7,
+        "pct_potencial_alto": 85.7
+      },
+      {
+        "familia": "Otros específicos",
+        "puntaje": 15,
+        "accidentes_12_meses": 39,
+        "pct_potencial_alto": 53.8
+      },
+      {
+        "familia": "Atrapamiento y presión",
+        "puntaje": 15,
+        "accidentes_12_meses": 40,
+        "pct_potencial_alto": 50.0
+      },
+      {
+        "familia": "Proyección de partículas",
+        "puntaje": 15,
+        "accidentes_12_meses": 30,
+        "pct_potencial_alto": 50.0
+      },
+      {
+        "familia": "Caídas",
+        "puntaje": 15,
+        "accidentes_12_meses": 40,
+        "pct_potencial_alto": 45.0
+      },
+      {
+        "familia": "Cargas suspendidas",
+        "puntaje": 12,
+        "accidentes_12_meses": 10,
+        "pct_potencial_alto": 70.0
+      }
+    ],
+    "plantas_mes": [
+      {
+        "planta": "Local_01",
+        "accidentes": 4,
+        "potencial_alto": 3
+      },
+      {
+        "planta": "Local_03",
+        "accidentes": 4,
+        "potencial_alto": 3
+      },
+      {
+        "planta": "Local_10",
+        "accidentes": 3,
+        "potencial_alto": 2
+      },
+      {
+        "planta": "Local_04",
+        "accidentes": 3,
+        "potencial_alto": 1
+      },
+      {
+        "planta": "Local_02",
+        "accidentes": 2,
+        "potencial_alto": 1
+      },
+      {
+        "planta": "Local_05",
+        "accidentes": 2,
+        "potencial_alto": 1
+      },
+      {
+        "planta": "Local_06",
+        "accidentes": 2,
+        "potencial_alto": 0
+      }
+    ],
+    "casos_potencial_alto": [
+      {
+        "fecha": "2017-06-04",
+        "planta": "Local_05",
+        "sector": "Metals",
+        "nivel_real": "I",
+        "nivel_potencial": "IV",
+        "casi_grave": true,
+        "familia": "Proyección de partículas",
+        "peligro": "Cable proyectado golpea rostro"
+      },
+      {
+        "fecha": "2017-06-09",
+        "planta": "Local_03",
+        "sector": "Mining",
+        "nivel_real": "I",
+        "nivel_potencial": "IV",
+        "casi_grave": true,
+        "familia": "Proyección de partículas",
+        "peligro": "Exposición a polvo de cemento"
+      },
+      {
+        "fecha": "2017-06-11",
+        "planta": "Local_01",
+        "sector": "Mining",
+        "nivel_real": "I",
+        "nivel_potencial": "IV",
+        "casi_grave": true,
+        "familia": "Caídas",
+        "peligro": "Caída al bajar de camioneta"
+      },
+      {
+        "fecha": "2017-06-14",
+        "planta": "Local_02",
+        "sector": "Mining",
+        "nivel_real": "III",
+        "nivel_potencial": "IV",
+        "casi_grave": false,
+        "familia": "Atrapamiento y presión",
+        "peligro": "Atrapamiento de dedos en brida"
+      },
+      {
+        "fecha": "2017-06-15",
+        "planta": "Local_03",
+        "sector": "Mining",
+        "nivel_real": "I",
+        "nivel_potencial": "IV",
+        "casi_grave": true,
+        "familia": "Proyección de partículas",
+        "peligro": "Descarga súbita de agua y lodo"
+      },
+      {
+        "fecha": "2017-06-17",
+        "planta": "Local_03",
+        "sector": "Mining",
+        "nivel_real": "II",
+        "nivel_potencial": "IV",
+        "casi_grave": false,
+        "familia": "Proyección de partículas",
+        "peligro": "Salpicadura de aditivo en ojo"
+      },
+      {
+        "fecha": "2017-06-18",
+        "planta": "Local_04",
+        "sector": "Mining",
+        "nivel_real": "IV",
+        "nivel_potencial": "IV",
+        "casi_grave": false,
+        "familia": "Otros específicos",
+        "peligro": "Desprendimiento de banco de mineral"
+      },
+      {
+        "fecha": "2017-06-19",
+        "planta": "Local_10",
+        "sector": "Others",
+        "nivel_real": "III",
+        "nivel_potencial": "IV",
+        "casi_grave": false,
+        "familia": "Atrapamiento y presión",
+        "peligro": "Mano aplastada por pieza que cae"
+      },
+      {
+        "fecha": "2017-06-20",
+        "planta": "Local_01",
+        "sector": "Mining",
+        "nivel_real": "I",
+        "nivel_potencial": "IV",
+        "casi_grave": true,
+        "familia": "Vehículos y equipos móviles",
+        "peligro": "Deslizamiento de vehículo en rampa"
+      },
+      {
+        "fecha": "2017-06-20",
+        "planta": "Local_01",
+        "sector": "Mining",
+        "nivel_real": "I",
+        "nivel_potencial": "IV",
+        "casi_grave": true,
+        "familia": "Vehículos y equipos móviles",
+        "peligro": "Deslizamiento de camioneta en rampa"
+      },
+      {
+        "fecha": "2017-06-22",
+        "planta": "Local_10",
+        "sector": "Others",
+        "nivel_real": "I",
+        "nivel_potencial": "IV",
+        "casi_grave": true,
+        "familia": "Caídas",
+        "peligro": "Resbalón sobre roca suelta"
+      }
+    ],
+    "reportes_sin_riesgo_asignado_mes": 9
+  },
+  "intentos": [
+    {
+      "numeros_no_verificados": [],
+      "modelo": "claude-opus-5-5",
+      "tokens_entrada": 3630,
+      "tokens_salida": 2873,
+      "costo_usd": 0.072
+    }
+  ],
+  "chequeo_ok": true,
+  "version_prompt": "informe_mensual_v1"
+}

@@ -52,7 +52,9 @@
 
 ### Fase 6 – Informe automático y tablero
 - Python calcula los indicadores del mes y Claude solo redacta el texto; un chequeo automático verifica que cada número del informe coincida con la tabla calculada.
-- Tablero con la matriz de riesgos, tendencia mensual y filtros por planta y sector.
+- Si alguna cifra no coincide, se pide una segunda redacción; si persiste, el informe queda marcado para revisión.
+- Tablero interactivo dentro del libro: evolución mensual por planta y árbol sector → planta → familia de riesgo.
+- [Capítulo 5](notebooks/05_informe_automatico.ipynb) · prompt en `src/prompts/informe_mensual_v1.md`, script en `src/report.py`.
 
 ## Plan
 | Semana | Tarea | Estado |
@@ -60,4 +62,4 @@
 | 1 | Fases 1 y 2: limpieza, familias de riesgo, análisis exploratorio | ✅ |
 | 2 | Fases 3 y 4: matriz de riesgos y modelo | ✅ |
 | 3 | Fase 5: clasificación con Claude | ✅ |
-| 4 | Fase 6: informe automático y tablero | Pendiente |
+| 4 | Fase 6: informe automático y tablero | ✅ |

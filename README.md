@@ -2,7 +2,7 @@
 
 📖 **Versión web (Jupyter Book):** https://shurtado26.github.io/gestion-de-riesgos
 
-**Empresa objetivo:** Organiza OEC · **Estado:** semana 3 terminada (clasificación con la API de Claude) · **Duración estimada:** 4 semanas
+**Empresa objetivo:** Organiza OEC · **Estado:** terminado (4 semanas) · **Duración estimada:** 4 semanas
 
 ## Pregunta problema
 ¿Qué riesgos críticos y qué condiciones concentran los accidentes con **potencial de lesión grave**, se puede predecir ese potencial a partir del reporte, y puede la API de Claude clasificar los reportes sin categoría y redactar el informe de seguimiento?
@@ -103,26 +103,27 @@ Pregunta: con los datos del reporte inicial, ¿se puede alertar que un accidente
 - Potencial grave sin entrenamiento: recall 87 % pero precisión 52 % en 2017; el modelo entrenado sigue siendo mejor.
 - Pendiente: revisión manual de 30 reportes (`data/processed/revision_manual_claude.csv`).
 
-### Fase 6 – Informe automático y tablero
-- `src/report.py`: calcula los indicadores del mes (accidentes, % potencial alto, top riesgos, plantas en rojo) y le pasa **solo esas cifras** a Claude para que redacte el informe de seguimiento con recomendaciones. Un chequeo automático verifica que cada número del texto coincida con la tabla calculada.
-- Salida: `reports/informe_riesgos_<año-mes>.md` (y PDF).
-- Tablero en Looker Studio o Power BI: matriz de riesgos con semáforo, tendencia mensual, filtros por planta y sector.
+### Fase 6 – Informe automático y tablero (`notebooks/05_informe_automatico.ipynb`)
+- `src/report.py`: calcula los indicadores del mes (accidentes, comparación con los 6 meses anteriores, % potencial alto, casi graves, familias en rojo de los últimos 12 meses, plantas, casos destacados) y le pasa **solo esas cifras** a Claude Opus 5.5 para que redacte el informe con recomendaciones según la jerarquía de controles. Prompt en `src/prompts/informe_mensual_v1.md`.
+- Un chequeo automático extrae cada número del texto y verifica que exista en los indicadores; si alguno no coincide, pide una segunda redacción y, si persiste, marca el informe para revisión.
+- Salida: `reports/informe_riesgos_<año-mes>.md` y `reports/informe_riesgos_<año-mes>_datos.json`.
+- Tablero interactivo dentro del libro web: evolución mensual por planta y árbol sector → planta → familia de riesgo.
+
+**Resultados (semana 4):** informe de junio de 2017 en el primer intento, **112 de 112 cifras verificadas**, US$ 0,07. Mensaje principal: menos accidentes que el promedio (20 vs. 23,2) pero más proporción con potencial grave (55 % vs. 41 % histórico).
 
 ## Plan
-| Semana | Tarea |
-|---|---|
-| 1 | Fases 1 y 2: limpieza, familias de riesgo, EDA |
-| 2 | Fases 3 y 4: matriz de riesgos y modelo de potencial alto |
-| 3 | Fase 5: clasificación con la API de Claude y validación |
-| 4 | Fase 6: informe automático, tablero, README final y línea para la HV |
+| Semana | Tarea | Estado |
+|---|---|---|
+| 1 | Fases 1 y 2: limpieza, familias de riesgo, EDA | ✅ |
+| 2 | Fases 3 y 4: matriz de riesgos y modelo de potencial alto | ✅ |
+| 3 | Fase 5: clasificación con la API de Claude y validación | ✅ |
+| 4 | Fase 6: informe automático, tablero, README final y línea para la HV | ✅ |
 
 ## Entregables
-- Notebooks 01–03 que corren de principio a fin.
-- Matriz de riesgos con semáforo y tablero publicado.
-- `reports/informe_riesgos_<mes>.md` generado automáticamente.
-- Líneas para la HV (completar con los resultados reales):
-  - "Modelo de clasificación con validación temporal que detecta el 82 % de los accidentes con potencial de lesión grave (PR-AUC 0,83 frente a 0,43 al azar)."
-  - "Clasificación automática de reportes de accidentes con la API de Claude (salida estructurada, prompt versionado): acuerdo sustancial con expertos (kappa 0,65), categoría asignada al 78 % de los reportes sin clasificar, a US$ 0,0003 por reporte."
+- Libro web con 5 capítulos: https://shurtado26.github.io/gestion-de-riesgos
+- Notebooks 01–05 con salidas guardadas; código reutilizable en `src/`.
+- Matriz de riesgos con semáforo y tablero interactivo.
+- `reports/informe_riesgos_2017-06.md`, generado y verificado automáticamente.
 
 ## Cómo ejecutarlo
 1. Descargar el dataset desde [Kaggle](https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database) (requiere cuenta) y copiar los dos CSV en `data/raw/`. Los datos no se incluyen en el repositorio.
@@ -137,4 +138,19 @@ jupyter notebook notebooks/
 3. Para construir el libro web localmente: `pip install "jupyter-book<2"` y `jupyter-book build .` (el resultado queda en `_build/html`). En GitHub se publica solo con `.github/workflows/deploy-book.yml`.
 
 ## Resultado
-_(completar al terminar)_
+| Pregunta | Respuesta | Evidencia |
+|---|---|---|
+| ¿Dónde se concentra el potencial grave? | Minería (54 %), plantas Local_01 y Local_03 (61 %); en rojo: caídas, proyección de partículas, atrapamiento, vehículos, energía eléctrica, cargas suspendidas y otros específicos | Capítulos 1, 2 y 4 |
+| ¿Se puede predecir desde el reporte? | Sí: recall 82 % con 70 % de precisión en 2017 (PR-AUC 0,83 vs. 0,43 al azar); el texto aporta poco sobre las variables del reporte | Capítulo 3 |
+| ¿Puede la IA ordenar los reportes? | Sí: kappa 0,65 frente a la etiqueta experta; asigna categoría al 78 % de los reportes sin clasificar a US$ 0,0003 por reporte | Capítulo 4 |
+| ¿Puede redactar el informe? | Sí, con chequeo de cifras: 112 de 112 verificadas, menos de US$ 0,10 por cliente al mes; requiere revisión humana antes de enviar | Capítulo 5 |
+
+**Hallazgo principal para Organiza:** la mitad de los accidentes con potencial grave quedan registrados como lesiones leves, y más de la mitad de los reportes no tienen riesgo crítico asignado. Al clasificarlos, la matriz de riesgos pasa de cuatro a siete familias en rojo: **la calidad del registro cambia las prioridades**.
+
+**Líneas para la hoja de vida:**
+- *Proyecto de gestión de riesgos laborales con datos e IA (Python, scikit-learn, API de Claude): matriz de riesgos GTC 45, modelo que detecta el 82 % de los accidentes con potencial grave y clasificación automática de reportes con acuerdo sustancial con expertos (kappa 0,65). Publicado como libro web interactivo.*
+- *Informe mensual de seguridad generado con la API de Claude y verificado automáticamente (112 de 112 cifras correctas) por menos de US$ 0,10 al mes.*
+
+**Costo total de la API en el proyecto:** US$ 0,45 (clasificación US$ 0,38 incluido el piloto con Opus; informe US$ 0,07).
+
+**Pendiente:** revisión manual de 30 reportes clasificados por Claude (`data/processed/revision_manual_claude.csv`).

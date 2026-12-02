@@ -6,3 +6,4 @@ chapters:
   - file: notebooks/02_matriz_riesgos
   - file: notebooks/03_modelo
   - file: notebooks/04_clasificacion_claude
+  - file: notebooks/05_informe_automatico
