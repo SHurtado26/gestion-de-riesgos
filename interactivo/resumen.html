@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lo que pudo pasar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Historia de una columna para lectores no técnicos; lenguaje visual de señalización industrial (amarillo de seguridad y semáforo de riesgo). */
+:root {
+  --bg: #f6f5f1; --surface: #ffffff; --fg: #1d232b; --muted: #5b6470; --line: #dcdad2;
+  --accent: #9a6b00; --accent-fill: #f2b705; --accent-soft: #fbefc8; --ink-on-accent: #1d232b;
+  --ok: #2f7d4f; --ok-soft: #dcefe3; --warn: #b86e00; --warn-soft: #fbe9c7; --crit: #c0392b; --crit-soft: #f6d5d0;
+  --dot-off: #d9d6cc; --dot-dark: #4b5563;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14171b; --surface: #1c2026; --fg: #e8e6df; --muted: #a2a9b3; --line: #313740;
+    --accent: #f2c230; --accent-fill: #f2b705; --accent-soft: #3a3115; --ink-on-accent: #14171b;
+    --ok: #5dbb84; --ok-soft: #1d3326; --warn: #f0a63a; --warn-soft: #3d2e15; --crit: #ef6b5b; --crit-soft: #47231f;
+    --dot-off: #3a4049; --dot-dark: #c3c8cf;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14171b; --surface: #1c2026; --fg: #e8e6df; --muted: #a2a9b3; --line: #313740;
+  --accent: #f2c230; --accent-fill: #f2b705; --accent-soft: #3a3115; --ink-on-accent: #14171b;
+  --ok: #5dbb84; --ok-soft: #1d3326; --warn: #f0a63a; --warn-soft: #3d2e15; --crit: #ef6b5b; --crit-soft: #47231f;
+  --dot-off: #3a4049; --dot-dark: #c3c8cf;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid var(--accent-fill); outline-offset: 2px; }
+.hazard { height: 10px; background: repeating-linear-gradient(-45deg, var(--accent-fill) 0 14px, var(--fg) 14px 28px); }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+header.hero { padding-block: 3rem 2.5rem; border-bottom: 1px solid var(--line); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6.5vw, 4rem); margin-top: 0.5rem; }
+h2 { font-size: clamp(1.9rem, 4.5vw, 2.6rem); }
+h3 { font-size: 1.3rem; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 60ch; margin: 1rem 0 0; }
+.lede strong { color: var(--fg); }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.kpi { border-top: 4px solid var(--accent-fill); padding-top: 0.6rem; display: grid; gap: 0.2rem; }
+.kpi .big { font-family: var(--font-display); font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.kpi span:last-child { color: var(--muted); font-size: 0.95rem; }
+section.chapter { padding-block: 3.2rem; border-bottom: 1px solid var(--line); display: grid; gap: 1.1rem; }
+section.chapter > p { margin: 0; max-width: 62ch; }
+.step-num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-on-accent); background: var(--accent-fill); padding: 0.1rem 0.5rem; border-radius: 2px; justify-self: start; }
+.card { background: var(--surface); border: 1px solid var(--line); padding: 1.2rem 1.3rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+button.opt {
+  font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; padding: 0.55rem 1rem;
+  border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); border-radius: 2px;
+}
+button.opt:hover { background: var(--accent-soft); }
+button.opt[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--ink-on-accent); }
+button.opt:disabled { cursor: default; opacity: 0.55; }
+
+/* Quiz */
+.quiz-meta { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.quiz-text { font-size: 1.08rem; margin: 0.8rem 0 1rem; }
+.reveal { margin-top: 1rem; padding: 0.9rem 1rem; border-left: 4px solid var(--accent-fill); background: var(--accent-soft); display: grid; gap: 0.4rem; }
+.reveal p { margin: 0; }
+.levels { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.pill { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.82rem; font-weight: 600; padding: 0.15rem 0.65rem; border-radius: 999px; border: 1.5px solid currentColor; }
+.pill.crit { color: var(--crit); } .pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); }
+.quiz-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.score { font-family: var(--font-mono); font-size: 0.9rem; color: var(--muted); }
+
+/* Puntos */
+.dots { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 4px; max-width: 620px; }
+.dot { aspect-ratio: 1; border-radius: 50%; background: var(--dot-off); transition: background .35s, box-shadow .35s, transform .35s; }
+.dot.dark { background: var(--dot-dark); }
+.dot.red { background: var(--crit); }
+.dot.ring { box-shadow: 0 0 0 2px var(--accent-fill); transform: scale(1.12); }
+.dot.yellow { background: var(--accent-fill); }
+.dot.hollow { background: transparent; box-shadow: inset 0 0 0 2px var(--crit); }
+.dots.small { grid-template-columns: repeat(20, minmax(0, 1fr)); max-width: 520px; }
+.caption { min-height: 3.2em; margin: 0; font-size: 1.05rem; max-width: 62ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; font-size: 0.9rem; color: var(--muted); }
+.legend i { display: inline-block; width: 0.85rem; height: 0.85rem; border-radius: 50%; vertical-align: -0.1rem; margin-right: 0.35rem; }
+
+/* Riesgos */
+.risk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.6rem; }
+.risk { display: grid; grid-template-columns: 0.55rem minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; background: var(--surface); border: 1px solid var(--line); padding: 0.6rem 0.8rem; transition: border-color .3s; }
+.risk .bar { align-self: stretch; border-radius: 2px; transition: background .3s; }
+.risk .name { font-weight: 600; font-size: 0.95rem; line-height: 1.25; }
+.risk .n { font-family: var(--font-mono); font-size: 0.82rem; color: var(--muted); text-align: right; white-space: nowrap; }
+.risk.Rojo .bar { background: var(--crit); } .risk.Amarillo .bar { background: var(--accent-fill); } .risk.Verde .bar { background: var(--ok); }
+.risk.changed { border-color: var(--crit); }
+.tally { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* Plantas */
+.plants { display: grid; gap: 0.45rem; max-width: 700px; }
+.plant { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 3.6rem; align-items: center; gap: 0.8rem; font-size: 0.95rem; }
+.plant .lbl { font-family: var(--font-mono); font-size: 0.85rem; }
+.plant .track { height: 18px; background: var(--dot-off); position: relative; border-radius: 2px; overflow: hidden; }
+.plant .fill { position: absolute; inset: 0 auto 0 0; background: var(--muted); }
+.plant.hot .fill { background: var(--crit); }
+.plant .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.avg { font-size: 0.88rem; color: var(--muted); }
+
+/* IA */
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.stack { display: flex; height: 44px; border-radius: 2px; overflow: hidden; border: 1px solid var(--line); }
+.stack div { display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 600; color: #fff; min-width: 0; white-space: nowrap; overflow: hidden; }
+.stack .a { background: var(--ok); } .stack .b { background: var(--muted); }
+.fact { display: grid; gap: 0.2rem; }
+.fact .big { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; line-height: 1; }
+.fact span:last-child { color: var(--muted); font-size: 0.95rem; }
+
+/* Informe */
+.report { font-size: 1.05rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent-fill); padding: 1.1rem 1.3rem; max-width: 66ch; }
+.report p { margin: 0; }
+.report mark { background: var(--accent-soft); color: var(--fg); padding: 0 0.15rem; border-bottom: 2px solid var(--ok); cursor: help; position: relative; border-radius: 2px; }
+.report mark::after { content: "✓ verificado"; position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); background: var(--fg); color: var(--bg); font-size: 0.72rem; font-family: var(--font-mono); padding: 0.15rem 0.45rem; border-radius: 2px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.report mark:hover::after, .report mark:focus::after { opacity: 1; }
+
+/* Recomendaciones */
+.recs { display: grid; gap: 0.8rem; counter-reset: r; }
+.rec { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 1rem; align-items: start; background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.1rem; counter-increment: r; }
+.rec::before { content: counter(r); font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; color: var(--accent); }
+.rec p { margin: 0.2rem 0 0; color: var(--muted); }
+footer { padding-block: 2.5rem 3rem; color: var(--muted); font-size: 0.92rem; }
+footer .links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-bottom: 1rem; font-size: 1rem; }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .dots { gap: 3px; }
+  .plant { grid-template-columns: 4.6rem minmax(0, 1fr) 3.2rem; gap: 0.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="hazard" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Gestión de riesgos con datos e IA · Resumen para no especialistas</div>
+    <h1>Lo que pudo pasar</h1>
+    <p class="lede">Analizamos <strong>425 accidentes</strong> de 12 plantas de minería y metalurgia. La mayoría parecían leves. Pero cuando se mira lo que <strong>pudo haber pasado</strong>, el panorama cambia, y con él, qué riesgos hay que atender primero.</p>
+    <div class="kpis">
+      <div class="kpi"><span class="big">74 %</span><span>de los accidentes dejaron una lesión leve</span></div>
+      <div class="kpi"><span class="big">41 %</span><span>pudieron terminar en una lesión grave</span></div>
+      <div class="kpi"><span class="big">90</span><span>"casi graves": leves por suerte, graves por naturaleza</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="chapter wrap" id="quiz">
+    <span class="step-num">1 · Pon a prueba tu ojo</span>
+    <h2>¿Este accidente pudo ser grave?</h2>
+    <p>Son reportes reales del estudio. Lee cada uno y decide: si las cosas hubieran salido un poco peor, ¿la lesión habría sido grave?</p>
+    <div class="card" aria-live="polite">
+      <div class="quiz-meta"><span id="q-count"></span><span id="q-where"></span></div>
+      <p class="quiz-text" id="q-text"></p>
+      <div class="btn-row">
+        <button type="button" class="opt" id="q-leve">Pudo ser leve</button>
+        <button type="button" class="opt" id="q-grave">Pudo ser grave</button>
+      </div>
+      <div class="reveal" id="q-reveal" hidden>
+        <p id="q-verdict"></p>
+        <div class="levels" id="q-levels"></div>
+        <p id="q-why"></p>
+      </div>
+      <div class="quiz-foot">
+        <span class="score" id="q-score"></span>
+        <button type="button" class="opt" id="q-next" hidden>Siguiente caso →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter wrap" id="iceberg">
+    <span class="step-num">2 · El iceberg</span>
+    <h2>Lo que se cuenta y lo que pudo pasar</h2>
+    <p>Cada punto es un accidente. Cambia la vista para ver la misma realidad de tres formas.</p>
+    <div class="btn-row" role="group" aria-label="Vista de los accidentes">
+      <button type="button" class="opt" data-view="real" aria-pressed="true">Lo que se registra</button>
+      <button type="button" class="opt" data-view="pot" aria-pressed="false">Lo que pudo pasar</button>
+      <button type="button" class="opt" data-view="casi" aria-pressed="false">Los casi graves</button>
+    </div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <p class="caption" id="dots-caption"></p>
+  </section>
+
+  <section class="chapter wrap" id="riesgos">
+    <span class="step-num">3 · Qué atender primero</span>
+    <h2>Los riesgos en rojo eran más de los que parecía</h2>
+    <p>Una matriz de riesgos ordena los peligros por qué tan seguido ocurren y qué tan graves pueden ser. Pero <strong>más de la mitad de los reportes no decían qué riesgo causó el accidente</strong>. Una inteligencia artificial los leyó y los clasificó. Mira qué cambia.</p>
+    <div class="btn-row" role="group" aria-label="Datos de la matriz">
+      <button type="button" class="opt" data-mx="antes" aria-pressed="true">Con los reportes originales</button>
+      <button type="button" class="opt" data-mx="despues" aria-pressed="false">Con los reportes clasificados por IA</button>
+    </div>
+    <div class="tally" id="tally"></div>
+    <div class="risk-list" id="risks"></div>
+    <p class="caption" id="risk-caption"></p>
+  </section>
+
+  <section class="chapter wrap" id="plantas">
+    <span class="step-num">4 · Dónde</span>
+    <h2>Dos plantas concentran el riesgo</h2>
+    <p>Porcentaje de accidentes que pudieron ser graves, por planta (plantas con al menos 10 accidentes).</p>
+    <div class="plants" id="plants"></div>
+    <p class="avg">Promedio de todas las plantas: 41 %. En rojo, las plantas donde 6 de cada 10 accidentes pudieron ser graves.</p>
+  </section>
+
+  <section class="chapter wrap" id="alertas">
+    <span class="step-num">5 · Una alerta temprana</span>
+    <h2>Un modelo que avisa cuáles reportes mirar primero</h2>
+    <p>Entrenamos un modelo con los accidentes de 2016 y lo probamos con los 140 de 2017, que nunca había visto. Su trabajo: marcar los reportes que pudieron ser graves para que alguien los investigue primero.</p>
+    <div class="dots small" id="dots2" aria-hidden="true"></div>
+    <div class="legend">
+      <span><i style="background:var(--crit)"></i>Grave y detectado: 49</span>
+      <span><i style="box-shadow:inset 0 0 0 2px var(--crit)"></i>Grave y no detectado: 11</span>
+      <span><i style="background:var(--accent-fill)"></i>Falsa alarma: 21</span>
+      <span><i style="background:var(--dot-off)"></i>Leve y sin alarma: 59</span>
+    </div>
+    <p>Revisando la mitad de los reportes (70 de 140), se encuentran <strong>4 de cada 5 accidentes que pudieron ser graves</strong>.</p>
+  </section>
+
+  <section class="chapter wrap" id="ia">
+    <span class="step-num">6 · La IA como asistente</span>
+    <h2>Leer, ordenar y escribir, en minutos</h2>
+    <p>Usamos la inteligencia artificial de Claude para dos tareas que hoy toman horas de un consultor.</p>
+    <div class="split">
+      <div class="card" style="display:grid;gap:0.8rem">
+        <h3>Clasificar los reportes</h3>
+        <div class="stack" role="img" aria-label="180 de 232 reportes clasificados en un riesgo concreto, 52 en otros">
+          <div class="a" style="width:77.6%">180 clasificados</div><div class="b" style="width:22.4%">52</div>
+        </div>
+        <div class="fact"><span class="big">2 de 3</span><span>veces coincide con el investigador; cuando la IA está segura, 4 de 5</span></div>
+        <div class="fact"><span class="big">US$ 0,14</span><span>por leer los 425 reportes</span></div>
+      </div>
+      <div class="card" style="display:grid;gap:0.8rem">
+        <h3>Escribir el informe del mes</h3>
+        <p style="margin:0">El sistema calcula las cifras, la IA redacta y un control revisa que ningún número sea inventado.</p>
+        <div class="fact"><span class="big">112 de 112</span><span>cifras verificadas en el informe de junio de 2017</span></div>
+        <div class="fact"><span class="big">US$ 0,07</span><span>por informe</span></div>
+      </div>
+    </div>
+    <p>Así empieza el informe que escribió la IA. Pasa el cursor sobre las cifras:</p>
+    <div class="report">
+      <p>En junio de 2017 se registraron <mark tabindex="0">20</mark> accidentes, frente a un promedio de <mark tabindex="0">23.2</mark> en los seis meses anteriores. Sin embargo, el <mark tabindex="0">55.0%</mark> de los accidentes del mes (<mark tabindex="0">11</mark> casos) tuvo potencial de lesión grave, por encima del <mark tabindex="0">41.0%</mark> histórico, y <mark tabindex="0">7</mark> de ellos fueron casi graves. El mensaje para la gerencia es que hubo menos accidentes, pero una mayor proporción de ellos pudo haber sido grave.</p>
+    </div>
+  </section>
+
+  <section class="chapter wrap" id="recomendaciones">
+    <span class="step-num">7 · Qué haría una consultora con esto</span>
+    <h2>Cuatro recomendaciones</h2>
+    <div class="recs">
+      <div class="rec"><div><h3>Medir lo que pudo pasar, no solo lo que pasó</h3><p>Registrar el potencial de cada accidente e incluir los casi graves en los indicadores. Contar solo lesiones esconde la mitad del riesgo.</p></div></div>
+      <div class="rec"><div><h3>Exigir el tipo de riesgo en cada reporte</h3><p>Con más de la mitad de los reportes sin clasificar, la matriz mostraba 4 riesgos en rojo en lugar de 7. La calidad del registro cambia las prioridades.</p></div></div>
+      <div class="rec"><div><h3>Empezar por caídas, atrapamientos, vehículos y proyección de partículas</h3><p>Son frecuentes y pudieron ser graves con frecuencia, en especial en las plantas Local_01 y Local_03.</p></div></div>
+      <div class="rec"><div><h3>Automatizar con revisión humana</h3><p>La IA puede clasificar reportes y preparar el informe mensual por centavos, pero un especialista debe revisarlo y firmarlo.</p></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="intro.html">Ver el análisis completo (libro técnico)</a>
+      <a href="https://github.com/SHurtado26/gestion-de-riesgos" target="_blank" rel="noopener">Código en GitHub</a>
+    </div>
+    <p>Proyecto de Santiago Hurtado Jiménez, estudiante de Ciencia de Datos de la Universidad del Norte. Datos: <em>Industrial Safety and Health Analytics Database</em> (IHM Stefanini, Kaggle), plantas de Brasil, 2016–2017. Es una demostración del método con datos públicos; no describe empresas colombianas.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ---------- 1. Quiz con reportes reales (traducción propia)
+  var casos = [
+    { donde: "Minería · Local_01", real: "I", pot: "IV", grave: true,
+      texto: "Mientras retiraban la barra de perforación de un equipo para mantenimiento, el mecánico jaló la barra con ambas manos. La barra se deslizó de su apoyo y le atrapó los dedos contra la viga del equipo.",
+      por: "Una barra de acero pesada atrapando la mano puede causar fracturas o amputaciones. Esta vez quedó en una lesión leve." },
+    { donde: "Otros · Local_10", real: "I", pot: "I", grave: false,
+      texto: "Durante un mapeo geológico, el trabajador sostenía una roca mientras la golpeaban con un martillo para analizarla. Un fragmento puntiagudo le causó un corte superficial en un dedo.",
+      por: "Un martillo de mano y un fragmento pequeño: incluso en el peor caso razonable, la lesión habría sido menor." },
+    { donde: "Minería · Local_02", real: "I", pot: "V", grave: true,
+      texto: "Mientras limpiaba con un cargador dentro de una galería subterránea, el operador fue sorprendido por un bloque de roca que se desprendió de la pared y le alcanzó la pierna derecha. Lesión superficial.",
+      por: "Un desprendimiento de roca puede aplastar a una persona. Es uno de los riesgos más letales de la minería subterránea." },
+    { donde: "Metalurgia · Local_06", real: "IV", pot: "IV", grave: true,
+      texto: "Un trabajador levantaba un ánodo con un polipasto y una eslinga para corregir un cortocircuito. La eslinga se soltó y el ánodo le golpeó la mano. Fue trasladado a una clínica.",
+      por: "Aquí la lesión real ya fue seria: lo que pasó y lo que pudo pasar coinciden." }
+  ];
+  var i = 0, aciertos = 0, respondidos = 0;
+  var $ = function (id) { return document.getElementById(id); };
+  function pintar() {
+    var c = casos[i];
+    $("q-count").textContent = "Caso " + (i + 1) + " de " + casos.length;
+    $("q-where").textContent = c.donde;
+    $("q-text").textContent = "“" + c.texto + "”";
+    $("q-reveal").hidden = true;
+    $("q-next").hidden = true;
+    ["q-leve", "q-grave"].forEach(function (id) { $(id).disabled = false; $(id).setAttribute("aria-pressed", "false"); });
+    $("q-score").textContent = respondidos ? "Aciertos: " + aciertos + " de " + respondidos : "";
+  }
+  function responder(dijoGrave) {
+    var c = casos[i];
+    var bien = dijoGrave === c.grave;
+    respondidos++; if (bien) aciertos++;
+    $(dijoGrave ? "q-grave" : "q-leve").setAttribute("aria-pressed", "true");
+    $("q-leve").disabled = $("q-grave").disabled = true;
+    $("q-verdict").innerHTML = (bien ? "<strong>Correcto.</strong> " : "<strong>No exactamente.</strong> ") +
+      (c.grave ? "El investigador lo calificó con potencial <strong>grave</strong>." : "El investigador lo calificó con potencial <strong>leve</strong>.");
+    var lesionGrave = ["IV", "V", "VI"].indexOf(c.real) >= 0;
+    $("q-levels").innerHTML =
+      '<span class="pill ' + (lesionGrave ? "crit" : "ok") + '">Lesión real: nivel ' + c.real + "</span>" +
+      '<span class="pill ' + (c.grave ? "crit" : "ok") + '">Lo que pudo pasar: nivel ' + c.pot + "</span>" +
+      (c.real === "I" && c.grave ? '<span class="pill warn">Casi grave</span>' : "");
+    $("q-why").textContent = c.por;
+    $("q-reveal").hidden = false;
+    $("q-score").textContent = "Aciertos: " + aciertos + " de " + respondidos;
+    if (i < casos.length - 1) { $("q-next").hidden = false; }
+    else { $("q-score").textContent += " · ¡Terminaste! En el estudio, 90 accidentes eran casi graves como el primero."; }
+  }
+  $("q-leve").addEventListener("click", function () { responder(false); });
+  $("q-grave").addEventListener("click", function () { responder(true); });
+  $("q-next").addEventListener("click", function () { i++; pintar(); });
+  pintar();
+
+  // ---------- 2. Iceberg: 425 puntos
+  // Grupos (conteos reales): lesión no leve y potencial alto 85; lesión no leve y potencial bajo 24;
+  // lesión leve y potencial alto (casi grave) 90; lesión leve y potencial bajo 226.
+  var grupos = [["A", 85], ["B", 24], ["C", 90], ["D", 226]];
+  var dots = $("dots"), lista = [];
+  grupos.forEach(function (g) { for (var k = 0; k < g[1]; k++) { var d = document.createElement("span"); d.className = "dot"; d.dataset.g = g[0]; dots.appendChild(d); lista.push(d); } });
+  var vistas = {
+    real: { txt: "Lo que muestran los indicadores tradicionales: 316 de 425 accidentes (74 %) dejaron una lesión leve. Solo 109 se ven como algo más serio.",
+            f: function (g) { return (g === "A" || g === "B") ? "dot dark" : "dot"; } },
+    pot:  { txt: "Lo que pudo pasar: 175 accidentes (41 %) tenían potencial de lesión grave. El riesgo real es mucho más grande de lo que se registra.",
+            f: function (g) { return (g === "A" || g === "C") ? "dot red" : "dot"; } },
+    casi: { txt: "Los 90 casi graves: accidentes que dejaron una lesión leve pero pudieron ser graves. Son la mitad de todo el potencial grave, y un indicador basado en lesiones no los ve.",
+            f: function (g) { return g === "C" ? "dot red ring" : (g === "A" ? "dot dark" : "dot"); } }
+  };
+  function vista(v) {
+    lista.forEach(function (d) { d.className = vistas[v].f(d.dataset.g); });
+    $("dots-caption").textContent = vistas[v].txt;
+    document.querySelectorAll("[data-view]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.view === v)); });
+  }
+  document.querySelectorAll("[data-view]").forEach(function (b) { b.addEventListener("click", function () { vista(b.dataset.view); }); });
+  vista("real");
+
+  // ---------- 3. Riesgos antes y después de clasificar con IA
+  var riesgos = [
+    ["Atrapamiento y presión", 25, "Amarillo", 76, "Rojo"],
+    ["Caídas", 22, "Rojo", 63, "Rojo"],
+    ["Proyección de partículas", 18, "Rojo", 38, "Rojo"],
+    ["Otros (rocas, golpes, máquinas)", 13, "Rojo", 65, "Rojo"],
+    ["Cargas suspendidas", 6, "Rojo", 15, "Rojo"],
+    ["Vehículos y equipos móviles", 9, "Amarillo", 18, "Rojo"],
+    ["Energía eléctrica y bloqueo", 9, "Amarillo", 11, "Rojo"],
+    ["Sistemas presurizados", 10, "Amarillo", 17, "Amarillo"],
+    ["Metal líquido y quemaduras", 4, "Verde", 10, "Amarillo"],
+    ["Herramientas manuales", 20, "Amarillo", 36, "Amarillo"],
+    ["Sustancias químicas", 17, "Amarillo", 18, "Amarillo"],
+    ["Animales e insectos", 26, "Verde", 32, "Verde"],
+    ["Cortes", 14, "Verde", 26, "Verde"]
+  ];
+  var orden = { Rojo: 0, Amarillo: 1, Verde: 2 };
+  function matriz(modo) {
+    var despues = modo === "despues";
+    var filas = riesgos.slice().sort(function (a, b) {
+      var ca = despues ? a[4] : a[2], cb = despues ? b[4] : b[2];
+      return orden[ca] - orden[cb] || (despues ? b[3] - a[3] : b[1] - a[1]);
+    });
+    var conteo = { Rojo: 0, Amarillo: 0, Verde: 0 };
+    $("risks").innerHTML = filas.map(function (r) {
+      var color = despues ? r[4] : r[2], n = despues ? r[3] : r[1];
+      conteo[color]++;
+      var cambio = despues && r[4] !== r[2];
+      return '<div class="risk ' + color + (cambio ? " changed" : "") + '"><span class="bar"></span><span class="name">' + r[0] +
+        '</span><span class="n">' + n + " acc." + (cambio ? "<br>antes " + r[2].toLowerCase() : "") + "</span></div>";
+    }).join("");
+    $("tally").innerHTML = '<span class="pill crit">' + conteo.Rojo + " en rojo</span>" +
+      '<span class="pill warn">' + conteo.Amarillo + " en amarillo</span>" + '<span class="pill ok">' + conteo.Verde + " en verde</span>";
+    $("risk-caption").textContent = despues
+      ? "Con todos los reportes clasificados, 7 riesgos quedan en rojo. Atrapamiento pasa de 25 a 76 accidentes. Los riesgos con borde rojo cambiaron de color."
+      : "Con los reportes originales hay 4 riesgos en rojo. Pero 232 accidentes, más de la mitad, no aparecen aquí porque no tenían tipo de riesgo.";
+    document.querySelectorAll("[data-mx]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mx === modo)); });
+  }
+  document.querySelectorAll("[data-mx]").forEach(function (b) { b.addEventListener("click", function () { matriz(b.dataset.mx); }); });
+  matriz("antes");
+
+  // ---------- 4. Plantas
+  var plantas = [["Local_01", 57, 61.4], ["Local_03", 90, 61.1], ["Local_07", 14, 50.0], ["Local_04", 56, 42.9],
+                 ["Local_02", 24, 41.7], ["Local_05", 59, 30.5], ["Local_06", 46, 23.9], ["Local_08", 27, 18.5], ["Local_10", 44, 15.9]];
+  $("plants").innerHTML = plantas.map(function (p) {
+    return '<div class="plant' + (p[2] >= 60 ? " hot" : "") + '" title="' + p[1] + ' accidentes"><span class="lbl">' + p[0] +
+      '</span><span class="track"><span class="fill" style="width:' + p[2] + '%"></span></span><span class="val">' +
+      Math.round(p[2]) + " %</span></div>";
+  }).join("");
+
+  // ---------- 5. Alertas del modelo en 2017 (140 accidentes)
+  var d2 = $("dots2");
+  [["dot red", 49], ["dot hollow", 11], ["dot yellow", 21], ["dot", 59]].forEach(function (g) {
+    for (var k = 0; k < g[1]; k++) { var s = document.createElement("span"); s.className = g[0]; d2.appendChild(s); }
+  });
+})();
+</script>
+</body>
+</html>

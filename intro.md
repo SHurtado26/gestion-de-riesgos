@@ -35,6 +35,8 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 - **El informe mensual de seguimiento se genera solo:** Python calcula los indicadores, Claude redacta y un chequeo automático verificó las 112 cifras del informe de ejemplo. Todo el proceso cuesta menos de US$ 0,10 por cliente al mes.
 :::
 
+**¿Prefieres una versión sin tecnicismos?** Abre el [resumen interactivo](https://shurtado26.github.io/gestion-de-riesgos/resumen.html).
+
 ## Contenido
 
 | Capítulo | Estado |
@@ -45,5 +47,6 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 | [3. Modelo de potencial grave](notebooks/03_modelo.ipynb) | ✅ |
 | [4. Clasificación de riesgos con Claude](notebooks/04_clasificacion_claude.ipynb) | ✅ |
 | [5. Informe automático y tablero](notebooks/05_informe_automatico.ipynb) | ✅ |
+| [Conclusiones](conclusiones.md) | ✅ |
 
 **Datos:** *Industrial Safety and Health Analytics Database* (IHM Stefanini), [Kaggle](https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database). Plantas de Brasil, ene. 2016 – jul. 2017. El proyecto demuestra el método; no describe empresas colombianas.
