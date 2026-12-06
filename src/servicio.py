@@ -9,6 +9,7 @@ qué valores se aceptan.
 """
 from __future__ import annotations
 
+import os
 import re
 import unicodedata
 from datetime import date
@@ -43,6 +44,8 @@ NIVELES = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6}
 
 # ---------------------------------------------------------------- carga y utilidades
 PROYECTO = "proyecto"
+# En la demo pública (Render) no están los datos de Kaggle: sin `conjunto` se usa este
+CONJUNTO_POR_DEFECTO = os.environ.get("RIESGOS_CONJUNTO_POR_DEFECTO") or None
 
 
 @lru_cache(maxsize=1)
@@ -50,13 +53,19 @@ def _proyecto() -> pd.DataFrame:
     return datos_completos()
 
 
+def _conjunto(conjunto: str | None) -> str | None:
+    """El conjunto pedido, o el de por defecto si viene vacío."""
+    return conjunto if conjunto and str(conjunto).strip() else CONJUNTO_POR_DEFECTO
+
+
 def _es_proyecto(conjunto: str | None) -> bool:
-    return conjunto is None or _clave(conjunto) in ("", PROYECTO)
+    c = _conjunto(conjunto)
+    return c is None or _clave(c) == PROYECTO
 
 
 def _datos(conjunto: str | None = None) -> pd.DataFrame:
     """Datos del proyecto o de un conjunto de cliente ya cargado."""
-    return _proyecto() if _es_proyecto(conjunto) else cliente.obtener(conjunto)
+    return _proyecto() if _es_proyecto(conjunto) else cliente.obtener(_conjunto(conjunto))
 
 
 @lru_cache(maxsize=1)
@@ -194,7 +203,7 @@ def matriz(agrupar_por: str = "familia", sector: str | None = None, usar_clasifi
         "puntaje": r.puntaje, "semaforo": r.semaforo, "pocos_casos": bool(r.pocos_casos),
     } for i, r in m.iterrows()]
     return _json({
-        "conjunto": PROYECTO if _es_proyecto(conjunto) else cliente.nombre_valido(conjunto),
+        "conjunto": PROYECTO if _es_proyecto(conjunto) else cliente.nombre_valido(_conjunto(conjunto)),
         "agrupado_por": agrupar_por, "sector": sector,
         "fuente_familias": ("etiqueta original + clasificación con IA" if col == "familia_final"
                             else "etiqueta original" if col == "familia_riesgo" else None),
@@ -348,6 +357,9 @@ def cargar_reportes(ruta: str, nombre: str | None = None, hoja: str | None = Non
 
 
 def conjuntos_disponibles() -> dict:
+    if CONJUNTO_POR_DEFECTO:          # demo pública: no se listan los archivos que suben otras personas
+        return {"por_defecto": CONJUNTO_POR_DEFECTO,
+                "nota": "Los conjuntos subidos solo los conoce quien los subió; usa el nombre que te dio la página de subida."}
     return {"proyecto": "425 accidentes de Kaggle (plantas de Brasil)", "clientes": cliente.conjuntos()}
 
 

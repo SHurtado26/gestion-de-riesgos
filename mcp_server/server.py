@@ -8,7 +8,12 @@ Todo se calcula en local con `src/servicio.py`; el servidor no llama a ninguna A
 
 Uso:
     python mcp_server/server.py      # transporte stdio (lo arranca el cliente MCP)
+
+Demo pública (Render): con RIESGOS_TRANSPORTE=http escucha por HTTP en /mcp, y con
+RIESGOS_MODO=demo publica solo las herramientas que no necesitan los datos de Kaggle,
+precarga el Excel ficticio y agrega una página para subir archivos (mcp_server/web.py).
 """
+import os
 import sys
 from pathlib import Path
 from typing import Annotated, Literal
@@ -20,6 +25,9 @@ from pydantic import Field
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import servicio  # noqa: E402
+
+DEMO = os.environ.get("RIESGOS_MODO") == "demo"
+HTTP = os.environ.get("RIESGOS_TRANSPORTE") == "http"
 
 INSTRUCCIONES = """\
 Servidor de análisis de accidentes industriales con la lógica de la GTC 45 / ISO 45001.
@@ -48,7 +56,37 @@ Datos de un cliente:
 - El modelo de potencial grave se entrenó con los datos del proyecto: no lo uses con datos de clientes.
 """
 
-mcp = FastMCP("gestion-riesgos", instructions=INSTRUCCIONES)
+INSTRUCCIONES_DEMO = """Demo pública del servidor de análisis de accidentes con la lógica de la GTC 45 / ISO 45001.
+Trabaja con reportes de accidentes en Excel o CSV. Por defecto usa el conjunto «demo»: 160 reportes
+FICTICIOS de 2025 en 4 sedes, creados para la prueba (no corresponden a ninguna empresa).
+Si el usuario subió su propio archivo en la página /subir, usa el nombre de conjunto que le dio la página.
+
+Conceptos clave:
+- Potencial alto: nivel potencial IV, V o VI (lo que pudo pasar, no la lesión real).
+- Casi grave: lesión real nivel I con potencial alto.
+- Matriz: frecuencia (accidentes por mes) × severidad (% de potencial alto), semáforo verde/amarillo/rojo.
+
+Reglas de uso:
+- Usa solo cifras que devuelvan las herramientas; no calcules ni inventes cifras nuevas.
+- Para un informe mensual: llama a indicadores_mes, redacta, y antes de entregarlo llama a
+  verificar_cifras con el texto. Corrige cualquier cifra que aparezca como no verificada.
+- Los reportes «Sin clasificar»: pídelos con pendientes_clasificar, clasifícalos con las familias
+  válidas y guárdalos con asignar_familias. Es un borrador que un especialista debe revisar.
+- La frecuencia por sede no es comparable sin horas trabajadas; compara sedes por severidad.
+- Es una demostración: recuerda al usuario que no suba datos reales de trabajadores.
+"""
+
+if HTTP:
+    # Render asigna el puerto en PORT; sin estado para que funcione aunque el servicio se reinicie
+    mcp = FastMCP("gestion-riesgos", instructions=INSTRUCCIONES_DEMO if DEMO else INSTRUCCIONES,
+                  host="0.0.0.0", port=int(os.environ.get("PORT", 8000)), stateless_http=True)
+else:
+    mcp = FastMCP("gestion-riesgos", instructions=INSTRUCCIONES_DEMO if DEMO else INSTRUCCIONES)
+
+
+def solo_completo(decorador):
+    """Registra la función solo fuera de la demo (necesita los datos de Kaggle, el modelo o rutas locales)."""
+    return (lambda f: f) if DEMO else decorador
 SOLO_LECTURA = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 # Escriben en data/clientes/ (no tocan los datos del proyecto) y repetirlas da el mismo resultado
 ESCRIBE = ToolAnnotations(readOnlyHint=False, destructiveHint=False, idempotentHint=True, openWorldHint=False)
@@ -60,7 +98,7 @@ Conjunto = Annotated[str | None, Field(description="Vacío o 'proyecto': datos d
 
 
 # ---------------------------------------------------------------- herramientas de consulta
-@mcp.tool(title="Resumen general", annotations=SOLO_LECTURA)
+@solo_completo(mcp.tool(title="Resumen general", annotations=SOLO_LECTURA))
 def resumen_general() -> dict:
     """Cifras clave del proyecto: accidentes, potencial alto, casi graves, reportes sin
     riesgo asignado, familias en rojo (antes y después de clasificar con IA) y desempeño
@@ -108,7 +146,7 @@ def buscar_accidentes(
 
 
 # ---------------------------------------------------------------- modelo
-@mcp.tool(title="Predecir potencial grave", annotations=SOLO_LECTURA)
+@solo_completo(mcp.tool(title="Predecir potencial grave", annotations=SOLO_LECTURA))
 def predecir_potencial_grave(
     descripcion: Annotated[str, Field(description="Descripción del accidente. El modelo se entrenó en inglés: tradúcela si viene en español.")],
     sector: Annotated[str, Field(description="Mining/minería, Metals/metalurgia u Others/otros.")],
@@ -154,7 +192,7 @@ def verificar_cifras(
 
 
 # ---------------------------------------------------------------- datos de un cliente (fase 5)
-@mcp.tool(title="Cargar reportes de un cliente", annotations=ESCRIBE)
+@solo_completo(mcp.tool(title="Cargar reportes de un cliente", annotations=ESCRIBE))
 def cargar_reportes(
     ruta: Annotated[str, Field(description="Ruta completa del archivo .csv, .xlsx o .xls.")],
     nombre: Annotated[str | None, Field(description="Nombre corto para el conjunto, por ejemplo 'cliente_a'. Vacío: el nombre del archivo.")] = None,
@@ -209,19 +247,19 @@ def recurso_taxonomia() -> str:
     return servicio.taxonomia()
 
 
-@mcp.resource("riesgos://metodologia", name="metodologia", title="Metodología", mime_type="application/json")
+@solo_completo(mcp.resource("riesgos://metodologia", name="metodologia", title="Metodología", mime_type="application/json"))
 def recurso_metodologia() -> dict:
     """Escalas de frecuencia y severidad, semáforo y regla del modelo."""
     return servicio.metodologia()
 
 
-@mcp.resource("riesgos://resumen", name="resumen", title="Resumen del proyecto", mime_type="application/json")
+@solo_completo(mcp.resource("riesgos://resumen", name="resumen", title="Resumen del proyecto", mime_type="application/json"))
 def recurso_resumen() -> dict:
     """Las cifras clave del proyecto."""
     return servicio.resumen_general()
 
 
-@mcp.resource("riesgos://diccionario", name="diccionario", title="Diccionario de datos", mime_type="text/markdown")
+@solo_completo(mcp.resource("riesgos://diccionario", name="diccionario", title="Diccionario de datos", mime_type="text/markdown"))
 def recurso_diccionario() -> str:
     """Qué significa cada campo de un reporte."""
     return """\
@@ -289,7 +327,7 @@ ingeniería, administrativos, EPP), indicando el nivel que usa cada una.
 Usa solo cifras que devuelvan las herramientas."""
 
 
-@mcp.prompt(title="Clasificar un reporte con la taxonomía")
+@solo_completo(mcp.prompt(title="Clasificar un reporte con la taxonomía"))
 def clasificar_con_taxonomia(
     descripcion: Annotated[str, Field(description="Descripción del accidente, en español o inglés.")],
 ) -> str:
@@ -312,17 +350,22 @@ al inglés para el modelo y pregunta los datos que falten, como planta, sector o
 e informa la probabilidad y si hay alerta, con sus advertencias."""
 
 
-@mcp.prompt(title="Diagnóstico de los datos de un cliente")
+@solo_completo(mcp.prompt(title="Diagnóstico de los datos de un cliente"))
 def diagnostico_cliente(
     ruta: Annotated[str, Field(description="Ruta completa del CSV o Excel con los reportes del cliente.")],
     nombre: Annotated[str | None, Field(description="Nombre corto para el conjunto, por ejemplo 'cliente_a'.")] = None,
 ) -> str:
     """Carga los reportes de un cliente, clasifica los pendientes y entrega un primer diagnóstico."""
     arg = f', nombre="{nombre}"' if nombre else ""
+    paso1 = (f'Llama a `cargar_reportes` con ruta="{ruta}"{arg}. Cuéntale al usuario qué columnas se reconocieron, '
+             "el periodo, las sedes y los avisos. Si falta una columna obligatoria, pregúntale cuál es antes de seguir.")
+    return _texto_diagnostico(paso1)
+
+
+def _texto_diagnostico(paso1: str) -> str:
     return f"""Haz un primer diagnóstico de riesgos con los reportes de accidentes de un cliente.
 
-1. Llama a `cargar_reportes` con ruta="{ruta}"{arg}. Cuéntale al usuario qué columnas se reconocieron, \
-el periodo, las sedes y los avisos. Si falta una columna obligatoria, pregúntale cuál es antes de seguir.
+1. {paso1}
 2. Si hay reportes «Sin clasificar», llama a `pendientes_clasificar` y asigna a cada uno exactamente una de las \
 familias válidas según su descripción (con un peligro concreto de 2 a 5 palabras). Guarda todo con \
 `asignar_familias` y repite hasta que no queden pendientes. Muestra una tabla corta con lo que asignaste.
@@ -339,5 +382,20 @@ Usa solo cifras que devuelvan las herramientas. No uses `predecir_potencial_grav
 otros datos. Aclara que la clasificación es un borrador que el especialista debe revisar."""
 
 
+if DEMO:
+    @mcp.prompt(title="Diagnóstico de los datos de un cliente")
+    def diagnostico_cliente(
+        conjunto: Annotated[str, Field(description="Nombre del conjunto que dio la página de subida, o 'demo' para el Excel ficticio.")] = "demo",
+    ) -> str:
+        """Revisa un conjunto ya subido, clasifica los pendientes y entrega un primer diagnóstico."""
+        paso1 = (f'Llama a `diagnostico_conjunto` con conjunto="{conjunto}". Cuéntale al usuario qué columnas se '
+                 "reconocieron, el periodo, las sedes y los avisos. En los pasos siguientes pasa siempre "
+                 f'conjunto="{conjunto}".')
+        return _texto_diagnostico(paso1)
+
+    from web import registrar_paginas  # noqa: E402
+    registrar_paginas(mcp)
+
+
 if __name__ == "__main__":
-    mcp.run()
+    mcp.run(transport="streamable-http" if HTTP else "stdio")

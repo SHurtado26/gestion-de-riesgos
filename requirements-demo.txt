@@ -1,0 +1,8 @@
+# Dependencias mínimas de la demo pública en Render (sin notebooks ni modelos).
+mcp>=1.28,<2
+pandas>=2.2
+numpy
+openpyxl
+pyarrow
+statsmodels
+joblib

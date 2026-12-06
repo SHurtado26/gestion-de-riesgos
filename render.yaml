@@ -1,0 +1,20 @@
+# Demo pública del servidor MCP en Render (plan gratis).
+# En Render: New → Blueprint → elige este repositorio. Ver la sección «Demo en Render» del README.
+services:
+  - type: web
+    name: gestion-riesgos-mcp
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-demo.txt
+    startCommand: python mcp_server/server.py
+    healthCheckPath: /salud
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: RIESGOS_TRANSPORTE
+        value: http
+      - key: RIESGOS_MODO
+        value: demo
+      - key: RIESGOS_CONJUNTO_POR_DEFECTO
+        value: demo

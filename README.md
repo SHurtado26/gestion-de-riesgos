@@ -211,6 +211,32 @@ En Windows, si PowerShell bloquea `npx` («la ejecución de scripts está deshab
 
 Prueba en Claude Code: «Usa la plantilla `diagnostico_cliente` con la ruta completa de `data/ejemplos/reportes_cliente_ficticio.xlsx`», o pídelo en tus palabras: «Carga este Excel y dime qué riesgos están en rojo».
 
+**Fase 6 (lista): demo pública en Render**
+- El mismo servidor corre por HTTP (`RIESGOS_TRANSPORTE=http`, ruta `/mcp`) en un modo demo (`RIESGOS_MODO=demo`):
+  - Publica solo las herramientas que no necesitan los datos de Kaggle, el modelo ni rutas del computador.
+  - Precarga el Excel ficticio como conjunto `demo`, que se usa por defecto.
+  - Agrega una portada con instrucciones y la página `/subir` (`mcp_server/web.py`): un servidor alojado no puede leer archivos del computador de quien lo usa, así que el Excel se sube ahí y la página devuelve el nombre del conjunto para usarlo con Claude.
+- **Límites de la demo:** sin autenticación, máximo 5 MB y 5.000 reportes, no lista los conjuntos que suben otras personas y los archivos se borran cuando el servicio se reinicia. Es solo para datos ficticios o anonimizados.
+- `render.yaml` y `requirements-demo.txt` definen el servicio (plan gratis). `tests/test_demo_render.py` lo arranca por HTTP, sube un archivo y lo consulta con un cliente MCP.
+
+Cómo publicarla:
+1. Entra a [render.com](https://render.com) con tu cuenta de GitHub.
+2. **New → Blueprint**, elige el repositorio `gestion-de-riesgos` y acepta. Render lee `render.yaml` y crea el servicio `gestion-riesgos-mcp`.
+3. Cuando termine, abre la URL del servicio (`https://<nombre>.onrender.com`). La portada muestra la dirección MCP (`…/mcp`) y cómo conectarla.
+4. Conéctala en claude.ai (Configuración → Conectores → Agregar conector personalizado) o en Claude Code:
+
+```bash
+claude mcp add --transport http gestion-riesgos-demo https://<nombre>.onrender.com/mcp
+```
+
+En el plan gratis el servicio se duerme tras unos 15 minutos sin uso; la primera consulta después tarda alrededor de un minuto mientras despierta.
+
+Para probar la demo en local:
+
+```bash
+RIESGOS_TRANSPORTE=http RIESGOS_MODO=demo RIESGOS_CONJUNTO_POR_DEFECTO=demo python mcp_server/server.py   # http://localhost:8000
+```
+
 ## Resultado
 | Pregunta | Respuesta | Evidencia |
 |---|---|---|

@@ -22,6 +22,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 # Las pruebas usan otra carpeta con la variable de entorno RIESGOS_CLIENTES
 CARPETA = Path(os.environ.get("RIESGOS_CLIENTES", ROOT / "data" / "clientes"))
+# En la demo pública no se revela qué otros conjuntos hay y se limita el tamaño del archivo
+DEMO = os.environ.get("RIESGOS_MODO") == "demo"
+MAX_FILAS = 5000 if DEMO else None
 
 ROMANOS = ["I", "II", "III", "IV", "V", "VI"]
 PALABRAS_NIVEL = {"leve": 1, "menor": 1, "baja": 1, "moderado": 2, "moderada": 2, "media": 2,
@@ -170,6 +173,8 @@ def cargar(ruta: str, nombre: str | None = None, hoja: str | None = None,
     ruta_p = Path(ruta).expanduser()
     crudo = _leer(ruta_p, hoja)
     crudo = crudo.dropna(how="all")
+    if MAX_FILAS and len(crudo) > MAX_FILAS:
+        raise ValueError(f"La demo admite hasta {MAX_FILAS} reportes; el archivo tiene {len(crudo)}.")
     mapa = detectar_columnas(list(crudo.columns), columnas)
     faltan = [c for c in OBLIGATORIOS if c not in mapa]
     if faltan:
@@ -252,7 +257,8 @@ def obtener(nombre: str) -> pd.DataFrame:
         if not archivo.exists():
             disponibles = conjuntos()
             raise ValueError(f"No hay un conjunto cargado llamado «{nombre}». "
-                             + (f"Cargados: {', '.join(disponibles)}." if disponibles else "Usa cargar_reportes primero."))
+                             + (f"Cargados: {', '.join(disponibles)}." if disponibles and not DEMO
+                                else "Revisa el nombre o carga el archivo primero."))
         _REGISTRO[n] = pd.read_parquet(archivo)
         _INFO[n] = pd.read_json(CARPETA / f"{n}.json", typ="series").to_dict()
     return _REGISTRO[n]

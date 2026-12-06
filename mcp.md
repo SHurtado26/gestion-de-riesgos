@@ -118,9 +118,17 @@ Se probó con un Excel **ficticio** de 160 reportes de 2025 en 4 sedes (`data/ej
 El modelo de potencial grave se entrenó con reportes en inglés de plantas de Brasil, así que no se usa con otros datos. Si el archivo no registra la gravedad potencial, la matriz usa la lesión real y el servidor avisa que no puede identificar casi graves.
 :::
 
+## Demo pública
+
+Además de la versión local, el servidor tiene un modo demo para alojarlo en Render (plan gratis). Corre por HTTP, así que se conecta pegando una URL en Claude, sin instalar nada.
+
+- **Solo datos ficticios.** Trae precargado el Excel ficticio y no publica las herramientas que necesitan los datos de Kaggle o el modelo.
+- **Página de subida.** Un servidor alojado no puede leer archivos del computador de quien conversa, así que el Excel se sube en una página del mismo servicio, que devuelve el nombre del conjunto para usarlo con Claude.
+- **Sin autenticación**, por eso es solo una demostración. Con datos reales de trabajadores, que en Colombia son datos sensibles según la Ley 1581 de 2012, la versión correcta es la local o una alojada con autenticación y un acuerdo de tratamiento de datos.
+
 ## Cómo se probó
 
-- **52 pruebas automáticas** (`tests/`): 19 de la capa de servicio, que reproducen las cifras publicadas en el libro; 5 de punta a punta, donde un cliente MCP arranca el servidor por *stdio*, lista lo que expone y llama a cada herramienta y plantilla; y 28 de la carga de datos de clientes, con el Excel ficticio y archivos CSV con otros formatos.
+- **54 pruebas automáticas** (`tests/`): 19 de la capa de servicio, que reproducen las cifras publicadas en el libro; 5 de punta a punta, donde un cliente MCP arranca el servidor por *stdio*, lista lo que expone y llama a cada herramienta y plantilla; 28 de la carga de datos de clientes, con el Excel ficticio y archivos CSV con otros formatos; y 2 de la demo, que la arrancan por HTTP como en Render.
 - **MCP Inspector:** revisión manual de herramientas, recursos y plantillas. Mostró un caso real que se corrigió: algunos clientes envían la planta como número (`3`) y no como texto.
 - **Claude Code:** la conversación de arriba.
 
