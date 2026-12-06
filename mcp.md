@@ -10,6 +10,8 @@ Los capítulos anteriores responden preguntas fijas. Con un servidor MCP (*Model
 Con la API, **tu código usa a Claude** (como en los capítulos 4 y 5). Con MCP, **Claude usa tu código**: el servidor publica herramientas, Claude decide cuál llamar según la pregunta y redacta la respuesta con lo que le devuelven.
 :::
 
+**Versión sin tecnicismos y demo para probarlo:** [pregúntale a tus reportes con Claude](https://shurtado26.github.io/gestion-de-riesgos/conversar.html) · [demo en línea](https://gestion-riesgos-mcp.onrender.com).
+
 ## Arquitectura
 
 ```{image} _static/mcp/arquitectura.png

@@ -211,7 +211,7 @@ En Windows, si PowerShell bloquea `npx` («la ejecución de scripts está deshab
 
 Prueba en Claude Code: «Usa la plantilla `diagnostico_cliente` con la ruta completa de `data/ejemplos/reportes_cliente_ficticio.xlsx`», o pídelo en tus palabras: «Carga este Excel y dime qué riesgos están en rojo».
 
-**Fase 6 (lista): demo pública en Render**
+**Fase 6 (lista): demo pública en Render** · https://gestion-riesgos-mcp.onrender.com · explicación sin tecnicismos: https://shurtado26.github.io/gestion-de-riesgos/conversar.html
 - El mismo servidor corre por HTTP (`RIESGOS_TRANSPORTE=http`, ruta `/mcp`) en un modo demo (`RIESGOS_MODO=demo`):
   - Publica solo las herramientas que no necesitan los datos de Kaggle, el modelo ni rutas del computador.
   - Precarga el Excel ficticio como conjunto `demo`, que se usa por defecto.

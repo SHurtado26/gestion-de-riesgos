@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pregúntale a tus reportes de accidentes</title>
+<meta name="description" content="Cómo Claude usa las herramientas del proyecto de gestión de riesgos y cómo probarlo con solo un enlace.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Explicación para no especialistas del servidor MCP; mismo lenguaje visual del resumen (amarillo de seguridad y semáforo). */
+:root {
+  --bg: #f6f5f1; --surface: #ffffff; --fg: #1d232b; --muted: #5b6470; --line: #dcdad2;
+  --accent: #9a6b00; --accent-fill: #f2b705; --accent-soft: #fbefc8; --ink-on-accent: #1d232b;
+  --ok: #2f7d4f; --ok-soft: #dcefe3; --crit: #c0392b; --crit-soft: #f6d5d0; --chip: #eceae3;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171b; --surface: #1c2026; --fg: #e8e6df; --muted: #a2a9b3; --line: #313740;
+    --accent: #f2c230; --accent-fill: #f2b705; --accent-soft: #3a3115; --ink-on-accent: #14171b;
+    --ok: #5dbb84; --ok-soft: #1d3326; --crit: #ef6b5b; --crit-soft: #47231f; --chip: #2a2f37;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+a { color: var(--accent); text-underline-offset: 3px; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent-fill); outline-offset: 2px; }
+.hazard { height: 10px; background: repeating-linear-gradient(-45deg, var(--accent-fill) 0 14px, var(--fg) 14px 28px); }
+.wrap { max-width: 860px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+header.hero { padding-block: 3rem 2.5rem; border-bottom: 1px solid var(--line); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.4rem, 6.5vw, 4rem); margin-top: 0.5rem; }
+h2 { font-size: clamp(1.9rem, 4.5vw, 2.6rem); }
+h3 { font-size: 1.3rem; }
+.lede { font-size: 1.2rem; color: var(--muted); max-width: 60ch; margin: 1rem 0 0; }
+.lede strong { color: var(--fg); }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.kpi { border-top: 4px solid var(--accent-fill); padding-top: 0.6rem; display: grid; gap: 0.2rem; }
+.kpi .big { font-family: var(--font-display); font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 700; line-height: 1; }
+.kpi span:last-child { color: var(--muted); font-size: 0.95rem; }
+section.chapter { padding-block: 3.2rem; border-bottom: 1px solid var(--line); display: grid; gap: 1.1rem; }
+section.chapter > p { margin: 0; max-width: 62ch; }
+.step-num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-on-accent); background: var(--accent-fill); padding: 0.1rem 0.5rem; border-radius: 2px; justify-self: start; }
+.card { background: var(--surface); border: 1px solid var(--line); padding: 1.2rem 1.3rem; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+button.opt {
+  font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer; padding: 0.55rem 1rem;
+  border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); border-radius: 2px;
+}
+button.opt:hover { background: var(--accent-soft); }
+button.opt[aria-pressed="true"], button.opt.primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--ink-on-accent); }
+button.opt:disabled { cursor: default; opacity: 0.5; }
+
+/* Analogía */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.flow .box { background: var(--surface); border: 1px solid var(--line); padding: 0.9rem 0.9rem 1rem; display: grid; gap: 0.35rem; align-content: start; position: relative; }
+.flow .box b { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.1; }
+.flow .box span { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+.flow .box .ico { font-size: 1.6rem; line-height: 1; }
+.flow .box.hl { border-color: var(--accent-fill); box-shadow: inset 0 4px 0 var(--accent-fill); }
+.rule { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.rule div { padding: 0.9rem 1rem; border-left: 4px solid var(--accent-fill); background: var(--accent-soft); }
+.rule div:last-child { border-left-color: var(--ok); background: var(--ok-soft); }
+.rule b { display: block; font-family: var(--font-display); font-size: 1.5rem; }
+
+/* Herramientas */
+.tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.7rem; }
+.tool { background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.1rem; display: grid; gap: 0.3rem; align-content: start; }
+.tool .ico { font-size: 1.5rem; line-height: 1; }
+.tool b { font-size: 1.02rem; }
+.tool span { color: var(--muted); font-size: 0.93rem; line-height: 1.45; }
+.tool em { font-style: normal; font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); }
+
+/* Columnas */
+.map { display: grid; gap: 0.45rem; }
+.map-row { display: grid; grid-template-columns: minmax(0, 1fr) 2.2rem minmax(0, 1fr); align-items: center; gap: 0.4rem; }
+.map-row .src, .map-row .dst { padding: 0.5rem 0.75rem; border: 1px solid var(--line); background: var(--surface); font-size: 0.95rem; min-height: 2.6rem; display: flex; align-items: center; }
+.map-row .src { font-family: var(--font-mono); font-size: 0.86rem; }
+.map-row .dst { font-weight: 600; }
+.map-row .dst small { font-weight: 400; color: var(--muted); margin-left: 0.4rem; }
+.map-row .arrow { text-align: center; color: var(--accent); font-weight: 700; }
+.map-row.fade .src, .map-row.fade .dst, .map-row.fade .arrow { animation: pop .45s ease both; }
+@keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.map-head { display: grid; grid-template-columns: minmax(0, 1fr) 2.2rem minmax(0, 1fr); gap: 0.4rem; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.sev { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.sev span { font-family: var(--font-mono); font-size: 0.85rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--chip); }
+.sev span.to { background: var(--accent-fill); color: var(--ink-on-accent); font-weight: 600; }
+
+/* Conversación */
+.chat { display: grid; gap: 0.8rem; min-height: 220px; align-content: start; }
+.msg { max-width: 88%; padding: 0.75rem 1rem; border-radius: 12px; animation: pop .4s ease both; }
+.msg p { margin: 0; } .msg p + p, .msg ul { margin-top: 0.45rem; }
+.msg ul { padding-left: 1.2rem; margin-bottom: 0; }
+.msg.user { justify-self: end; background: var(--fg); color: var(--bg); border-bottom-right-radius: 3px; }
+.msg.claude { justify-self: start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 3px; }
+.msg .who { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; display: block; margin-bottom: 0.25rem; }
+.used { justify-self: start; display: flex; flex-wrap: wrap; gap: 0.4rem; animation: pop .4s ease both; }
+.used span { font-family: var(--font-mono); font-size: 0.8rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--chip); color: var(--muted); }
+.used span::before { content: "⚙ "; }
+.red { color: var(--crit); font-weight: 600; }
+.chat-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; }
+.chat-foot small { color: var(--muted); }
+
+/* Pasos */
+.steps { display: grid; gap: 0.8rem; counter-reset: s; }
+.stp { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 1rem; align-items: start; background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.1rem; counter-increment: s; }
+.stp::before { content: counter(s); font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; color: var(--accent); }
+.stp h3 { margin-bottom: 0.25rem; }
+.stp p { margin: 0.2rem 0 0; color: var(--muted); }
+.stp p strong { color: var(--fg); }
+.copy { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.6rem; }
+.copy code { font-family: var(--font-mono); font-size: 0.88rem; background: var(--chip); padding: 0.35rem 0.6rem; border-radius: 2px; word-break: break-all; }
+.copy button { font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; padding: 0.3rem 0.75rem; border: 1.5px solid var(--fg); background: var(--surface); color: var(--fg); border-radius: 2px; }
+.copy button.done { background: var(--ok); border-color: var(--ok); color: #fff; }
+.asks { display: grid; gap: 0.45rem; margin-top: 0.6rem; }
+.asks .copy { margin-top: 0; }
+.note { padding: 0.9rem 1rem; border-left: 4px solid var(--accent-fill); background: var(--accent-soft); max-width: 66ch; }
+.note p { margin: 0; } .note p + p { margin-top: 0.4rem; }
+
+/* Cuidados */
+.cares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+.care { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--crit); padding: 0.9rem 1rem; }
+.care.ok { border-left-color: var(--ok); }
+.care b { display: block; margin-bottom: 0.2rem; }
+.care span { color: var(--muted); font-size: 0.95rem; }
+
+footer { padding-block: 2.5rem 3rem; color: var(--muted); font-size: 0.92rem; }
+footer .links { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-bottom: 1rem; font-size: 1rem; }
+
+@media (max-width: 720px) {
+  body { font-size: 16px; }
+  .kpis, .rule, .cares { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .msg { max-width: 96%; }
+}
+</style>
+</head>
+<body>
+<div class="hazard" aria-hidden="true"></div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Gestión de riesgos con datos e IA · Parte 2: conversar con los datos</div>
+    <h1>Pregúntale a tus reportes de accidentes</h1>
+    <p class="lede">El proyecto ya no es solo un libro para leer. Ahora <strong>Claude puede usar sus herramientas</strong>: recibe el Excel de reportes de una empresa, arma la matriz de riesgos, encuentra los casi graves y redacta el informe del mes, <strong>con cifras calculadas y verificadas</strong>, no inventadas.</p>
+    <div class="kpis">
+      <div class="kpi"><span class="big">1 enlace</span><span>para conectarlo a Claude, sin instalar nada</span></div>
+      <div class="kpi"><span class="big">US$ 0</span><span>de costo extra: los cálculos corren en el servidor y Claude redacta</span></div>
+      <div class="kpi"><span class="big">Tu Excel</span><span>como venga, aunque las columnas tengan otros nombres</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="chapter wrap" id="idea">
+    <span class="step-num">1 · La idea</span>
+    <h2>Claude conversa, la caja de herramientas calcula</h2>
+    <p>Piensa en un consultor que tiene a la mano una caja de herramientas. Tú le haces una pregunta en español; él decide qué herramienta usar, la usa y te explica el resultado. A esa conexión entre Claude y las herramientas se le llama <strong>MCP</strong> (un estándar para que la IA use programas externos).</p>
+    <div class="flow">
+      <div class="box"><span class="ico" aria-hidden="true">💬</span><b>Tú preguntas</b><span>«¿Qué riesgos están en rojo este año?»</span></div>
+      <div class="box"><span class="ico" aria-hidden="true">🧭</span><b>Claude elige</b><span>Decide qué herramienta responde esa pregunta.</span></div>
+      <div class="box hl"><span class="ico" aria-hidden="true">🧰</span><b>El servidor calcula</b><span>Matriz, porcentajes y casos, con la misma lógica del libro.</span></div>
+      <div class="box"><span class="ico" aria-hidden="true">📝</span><b>Claude explica</b><span>Redacta la respuesta solo con las cifras que recibió.</span></div>
+    </div>
+    <div class="rule">
+      <div><b>Python calcula</b>Ninguna cifra sale de la imaginación de la IA: todas vienen de un cálculo.</div>
+      <div><b>Claude redacta</b>Y antes de entregar un informe, revisa que cada número del texto exista en los datos.</div>
+    </div>
+  </section>
+
+  <section class="chapter wrap" id="herramientas">
+    <span class="step-num">2 · Qué sabe hacer</span>
+    <h2>Lo que puedes pedirle</h2>
+    <p>Estas son las tareas que haría un analista de seguridad con un archivo de reportes. Ahora se piden conversando.</p>
+    <div class="tools">
+      <div class="tool"><span class="ico" aria-hidden="true">🚦</span><b>Matriz de riesgos con semáforo</b><span>Qué tipos de riesgo están en rojo, amarillo o verde, según qué tan seguido pasan y qué tan graves pudieron ser.</span><em>«¿Qué está en rojo?»</em></div>
+      <div class="tool"><span class="ico" aria-hidden="true">🔎</span><b>Buscar casi graves</b><span>Los accidentes que dejaron una lesión leve pero pudieron ser graves: las alertas que más se pasan por alto.</span><em>«Muéstrame tres casi graves»</em></div>
+      <div class="tool"><span class="ico" aria-hidden="true">🏭</span><b>Comparar sedes</b><span>Cuál sede tiene los accidentes con más potencial grave frente al promedio.</span><em>«¿Qué sede está peor?»</em></div>
+      <div class="tool"><span class="ico" aria-hidden="true">🏷️</span><b>Ordenar los reportes sin tipo</b><span>Muchos reportes llegan con el riesgo en blanco o como «Otro». Claude los lee y les asigna uno de 13 tipos de riesgo.</span><em>«Clasifica los pendientes»</em></div>
+      <div class="tool"><span class="ico" aria-hidden="true">📅</span><b>Informe del mes</b><span>Un borrador del informe mensual con cifras verificadas, listo para que el especialista lo revise y firme.</span><em>«Haz la revisión de junio»</em></div>
+      <div class="tool"><span class="ico" aria-hidden="true">🩺</span><b>Diagnóstico de un archivo</b><span>Qué trae el Excel, qué le falta y qué debería empezar a registrar la empresa.</span><em>«Haz un diagnóstico»</em></div>
+    </div>
+  </section>
+
+  <section class="chapter wrap" id="excel">
+    <span class="step-num">3 · Cada empresa escribe distinto</span>
+    <h2>Entiende el Excel como venga</h2>
+    <p>Ninguna empresa llama igual a sus columnas ni mide la gravedad de la misma forma. El servidor reconoce los nombres más comunes y los traduce a un formato único. Prueba con los dos archivos de ejemplo (ambos con datos ficticios):</p>
+    <div class="btn-row" role="group" aria-label="Archivo de ejemplo">
+      <button type="button" class="opt" data-file="a" aria-pressed="true">Ejemplo 1 · 160 reportes</button>
+      <button type="button" class="opt" data-file="b" aria-pressed="false">Ejemplo 2 · 120 reportes</button>
+    </div>
+    <div class="card">
+      <div class="map-head"><span>Así viene en el Excel</span><span></span><span>Así lo entiende</span></div>
+      <div class="map" id="map"></div>
+    </div>
+    <p><strong>La gravedad también se traduce.</strong> Puede venir en palabras, números romanos o números, y todo se lleva a la misma escala:</p>
+    <div class="sev" id="sev"></div>
+    <p id="excel-result"></p>
+  </section>
+
+  <section class="chapter wrap" id="conversacion">
+    <span class="step-num">4 · Así se ve</span>
+    <h2>Una conversación de ejemplo</h2>
+    <p>Con el primer archivo ficticio. Avanza paso a paso para ver qué pregunta la persona, qué herramienta usa Claude y qué responde.</p>
+    <div class="card">
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chat-foot">
+        <small id="chat-step"></small>
+        <div class="btn-row">
+          <button type="button" class="opt" id="chat-reset">Reiniciar</button>
+          <button type="button" class="opt primary" id="chat-next">Siguiente →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter wrap" id="probar">
+    <span class="step-num">5 · Pruébalo tú</span>
+    <h2>Cómo usarlo en 5 minutos</h2>
+    <p>Necesitas una cuenta de <a href="https://claude.ai">claude.ai</a> que permita agregar conectores personalizados (normalmente, un plan de pago). No hay que instalar nada.</p>
+    <div class="steps">
+      <div class="stp"><div>
+        <h3>Despierta la demo</h3>
+        <p>Abre la página de la demo. Si nadie la ha usado en un rato está dormida y tarda <strong>cerca de un minuto</strong> en cargar; después responde rápido.</p>
+        <div class="copy"><a href="https://gestion-riesgos-mcp.onrender.com" target="_blank" rel="noopener">gestion-riesgos-mcp.onrender.com</a></div>
+      </div></div>
+      <div class="stp"><div>
+        <h3>Agrega el conector en Claude</h3>
+        <p>En claude.ai: <strong>Configuración → Conectores → Agregar conector personalizado</strong>. Ponle un nombre, por ejemplo «Gestión de riesgos», y pega esta dirección:</p>
+        <div class="copy"><code id="url-mcp">https://gestion-riesgos-mcp.onrender.com/mcp</code><button type="button" data-copy="url-mcp">Copiar</button></div>
+      </div></div>
+      <div class="stp"><div>
+        <h3>Actívalo en un chat nuevo</h3>
+        <p>Abre un chat, toca el botón <strong>+</strong> o el de herramientas junto al cuadro de texto y enciende el conector. La primera vez que Claude lo use te pedirá permiso: elige <strong>Permitir siempre</strong>.</p>
+      </div></div>
+      <div class="stp"><div>
+        <h3>Pregunta</h3>
+        <p>La demo ya trae cargado el primer archivo ficticio. Copia cualquiera de estas preguntas:</p>
+        <div class="asks">
+          <div class="copy"><code id="q1">Haz un diagnóstico de riesgos del conjunto demo.</code><button type="button" data-copy="q1">Copiar</button></div>
+          <div class="copy"><code id="q2">¿Qué sede tiene más severidad y por qué?</code><button type="button" data-copy="q2">Copiar</button></div>
+          <div class="copy"><code id="q3">Clasifica los reportes que están sin clasificar y muéstrame qué asignaste.</code><button type="button" data-copy="q3">Copiar</button></div>
+          <div class="copy"><code id="q4">Haz la revisión mensual de junio de 2025.</code><button type="button" data-copy="q4">Copiar</button></div>
+        </div>
+      </div></div>
+      <div class="stp"><div>
+        <h3>(Opcional) Usa tu propio archivo</h3>
+        <p>Sube un Excel o CSV en la página de subida. Te devuelve un nombre como <strong>cliente-4bb8de</strong>; pídele a Claude «Haz un diagnóstico del conjunto cliente-4bb8de».</p>
+        <div class="copy"><a href="https://gestion-riesgos-mcp.onrender.com/subir" target="_blank" rel="noopener">gestion-riesgos-mcp.onrender.com/subir</a></div>
+      </div></div>
+    </div>
+    <div class="note">
+      <p><strong>Ojo:</strong> si adjuntas el Excel directamente en el chat (con el clip), Claude lo puede leer, pero las herramientas no lo reciben. Para que la matriz y el informe usen tu archivo, súbelo en la página de subida.</p>
+    </div>
+  </section>
+
+  <section class="chapter wrap" id="cuidados">
+    <span class="step-num">6 · Con cuidado</span>
+    <h2>Lo que hay que tener en cuenta</h2>
+    <div class="cares">
+      <div class="care"><b>Solo datos de prueba</b><span>La demo es pública y no pide usuario ni contraseña. No subas reportes reales: los datos de salud de los trabajadores son datos sensibles (Ley 1581 de 2012).</span></div>
+      <div class="care"><b>Los archivos no se guardan</b><span>Lo que se sube se borra cuando la demo se reinicia o se duerme.</span></div>
+      <div class="care ok"><b>Para una empresa real</b><span>El mismo servidor corre en el computador de la consultora: los datos no salen de ahí y se conecta igual a Claude.</span></div>
+      <div class="care ok"><b>Siempre es un borrador</b><span>La clasificación y el informe los revisa y firma un especialista en seguridad y salud en el trabajo.</span></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://gestion-riesgos-mcp.onrender.com">Abrir la demo</a>
+      <a href="resumen.html">Parte 1: lo que encontramos en los datos</a>
+      <a href="mcp.html">Capítulo técnico del servidor</a>
+      <a href="https://github.com/SHurtado26/gestion-de-riesgos">Código en GitHub</a>
+    </div>
+    <p>Proyecto personal de Santiago Hurtado Jiménez, orientado al trabajo de una consultora en gestión de riesgos. Los archivos de ejemplo son ficticios y no corresponden a ninguna empresa real.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // ---------------------------------------------------------- columnas de los dos ejemplos
+  const ARCHIVOS = {
+    a: {
+      filas: [
+        ["Fecha del evento", "Fecha", ""], ["Sede", "Sede", ""], ["Descripción del incidente", "Qué pasó", ""],
+        ["Tipo de riesgo", "Tipo de riesgo", "una de 13 familias"], ["Gravedad real", "Lo que pasó", "nivel I a V"],
+        ["Gravedad potencial", "Lo que pudo pasar", "nivel I a VI"], ["Tipo de vinculación", "Tipo de trabajador", ""],
+        ["Área", "Área", ""], ["N° reporte", "Número del reporte", ""],
+      ],
+      sev: [["Leve", "I"], ["Moderado", "II"], ["Serio", "III"], ["Grave", "IV"], ["Muy grave", "V"]],
+      res: "Resultado: 160 reportes de 4 sedes, 55 % con potencial grave, 64 casi graves y 56 reportes sin tipo de riesgo que Claude clasifica en la conversación.",
+    },
+    b: {
+      filas: [
+        ["Fecha  (dd/mm/aaaa)", "Fecha", ""], ["Centro de trabajo", "Sede", ""], ["Relato del evento", "Qué pasó", ""],
+        ["Riesgo crítico", "Tipo de riesgo", "una de 13 familias"], ["Severidad real", "Lo que pasó", "nivel I a V"],
+        ["Consecuencia potencial", "Lo que pudo pasar", "nivel I a VI"], ["Tipo de trabajador", "Tipo de trabajador", ""],
+        ["Proceso", "Área", ""], ["Consecutivo", "Número del reporte", ""],
+      ],
+      sev: [["1", "I"], ["2", "II"], ["3", "III"], ["4", "IV"], ["5", "V"]],
+      res: "Resultado: 120 reportes de 4 sedes, 60,8 % con potencial grave, 49 casi graves y 29 reportes sin tipo de riesgo para clasificar.",
+    },
+  };
+  const map = document.getElementById("map"), sev = document.getElementById("sev"), res = document.getElementById("excel-result");
+  function mostrar(clave) {
+    const a = ARCHIVOS[clave];
+    map.innerHTML = a.filas.map(([src, dst, nota], i) =>
+      `<div class="map-row fade" style="animation-delay:${i * 45}ms"><span class="src">${src}</span><span class="arrow" aria-label="se entiende como">→</span>` +
+      `<span class="dst">${dst}${nota ? `<small>${nota}</small>` : ""}</span></div>`).join("");
+    sev.innerHTML = a.sev.map(([d, n]) => `<span>${d}</span><span class="to">${n}</span>`).join("");
+    res.textContent = a.res;
+    document.querySelectorAll("[data-file]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.file === clave)));
+  }
+  document.querySelectorAll("[data-file]").forEach(b => b.addEventListener("click", () => mostrar(b.dataset.file)));
+  mostrar("a");
+
+  // ---------------------------------------------------------- conversación (cifras reales de la demo con el ejemplo 1)
+  const PASOS = [
+    { user: "Haz un diagnóstico de riesgos del conjunto demo." },
+    { used: ["Diagnóstico del archivo"],
+      claude: "<p>El archivo trae <b>160 reportes</b> de enero a diciembre de 2025 en 4 sedes. Reconocí las 9 columnas.</p><p><b>55 %</b> de los accidentes pudieron ser graves y hay <b>64 casi graves</b>: lesiones leves que pudieron terminar mal. <b>56 reportes</b> no tienen tipo de riesgo; los voy a clasificar.</p>" },
+    { used: ["Reportes sin clasificar", "Guardar clasificación"],
+      claude: "<p>Leí los 56 reportes y les asigné un tipo de riesgo. Por ejemplo:</p><ul><li>«El montacargas retrocedió sin alarma y golpeó el pie de un auxiliar» → <b>Vehículos y equipos móviles</b></li><li>«Una partícula metálica saltó al ojo del soldador» → <b>Proyección de partículas</b></li></ul><p>Es un borrador: conviene que un especialista lo revise.</p>" },
+    { user: "¿Qué sede tiene más severidad?" },
+    { used: ["Detalle de una sede", "Matriz por sede"],
+      claude: "<p><b>Obra Puerto</b>: <span class='red'>19 de sus 28 accidentes (67,9 %)</span> pudieron ser graves, frente al 55 % del total.</p><p>No comparo cuántos accidentes tiene cada sede porque no tengo las horas trabajadas: una sede más grande tiene más accidentes aunque sea igual de segura.</p>" },
+    { user: "Haz la revisión mensual de junio de 2025." },
+    { used: ["Indicadores del mes", "Verificar cifras"],
+      claude: "<p>Listo el borrador del informe de junio: <b>12 accidentes</b>, riesgos prioritarios, casos destacados y tres recomendaciones según la jerarquía de controles.</p><p>✓ <b>Chequeo de cifras aprobado:</b> todos los números del informe existen en los datos del mes.</p>" },
+  ];
+  const chat = document.getElementById("chat"), next = document.getElementById("chat-next"),
+        reset = document.getElementById("chat-reset"), paso = document.getElementById("chat-step");
+  let i = 0;
+  function pintar() {
+    paso.textContent = `Paso ${Math.min(i, PASOS.length)} de ${PASOS.length}`;
+    next.disabled = i >= PASOS.length;
+    next.textContent = i >= PASOS.length ? "Fin de la demo" : "Siguiente →";
+  }
+  function avanzar() {
+    if (i >= PASOS.length) return;
+    const p = PASOS[i++];
+    if (p.user) chat.insertAdjacentHTML("beforeend", `<div class="msg user"><span class="who">Tú</span><p>${p.user}</p></div>`);
+    if (p.used) chat.insertAdjacentHTML("beforeend", `<div class="used" aria-label="Herramientas usadas">${p.used.map(u => `<span>${u}</span>`).join("")}</div>`);
+    if (p.claude) chat.insertAdjacentHTML("beforeend", `<div class="msg claude"><span class="who">Claude</span>${p.claude}</div>`);
+    pintar();
+  }
+  next.addEventListener("click", avanzar);
+  reset.addEventListener("click", () => { chat.innerHTML = ""; i = 0; avanzar(); avanzar(); });
+  avanzar(); avanzar();
+
+  // ---------------------------------------------------------- copiar
+  document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", async () => {
+    const texto = document.getElementById(b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(texto); } catch (e) {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById(b.dataset.copy));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy");
+    }
+    b.textContent = "Copiado"; b.classList.add("done");
+    setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("done"); }, 1600);
+  }));
+})();
+</script>
+</body>
+</html>

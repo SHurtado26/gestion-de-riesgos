@@ -36,7 +36,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 - **Claude puede consultar el análisis conversando:** un servidor MCP expone la matriz, la búsqueda de reportes, el modelo y el informe mensual como herramientas, y cada informe que redacta Claude se verifica cifra por cifra.
 :::
 
-**¿Prefieres una versión sin tecnicismos?** Abre el [resumen interactivo](https://shurtado26.github.io/gestion-de-riesgos/resumen.html).
+**¿Prefieres una versión sin tecnicismos?** Abre el [resumen interactivo](https://shurtado26.github.io/gestion-de-riesgos/resumen.html) y su segunda parte, [pregúntale a tus reportes con Claude](https://shurtado26.github.io/gestion-de-riesgos/conversar.html).
 
 ## Contenido
 
