@@ -28,6 +28,8 @@ sphinx:
     # Botón para mostrar u ocultar el código (celdas con la etiqueta hide-input)
     nb_code_prompt_show: "Ver código"
     nb_code_prompt_hide: "Ocultar código"
+    # Las salidas en Markdown de los notebooks se leen como MyST para que sus tablas se dibujen
+    nb_render_markdown_format: myst
     # Páginas HTML independientes que se publican en la raíz del sitio (resumen interactivo)
     html_extra_path:
       - interactivo
