@@ -24,7 +24,7 @@ Con la API, **tu código usa a Claude** (como en los capítulos 4 y 5). Con MCP,
 
 ## Lo que expone el servidor
 
-### Herramientas (todas de solo lectura)
+### Herramientas de consulta (solo lectura)
 
 | Herramienta | Qué devuelve |
 |---|---|
@@ -37,6 +37,18 @@ Con la API, **tu código usa a Claude** (como en los capítulos 4 y 5). Con MCP,
 | `indicadores_mes` | Cifras del mes para el informe de seguimiento |
 | `verificar_cifras` | Números de un texto que no aparecen en los indicadores del mes |
 
+### Herramientas para datos de un cliente
+
+| Herramienta | Qué hace |
+|---|---|
+| `cargar_reportes` | Lee un CSV o Excel, reconoce sus columnas y devuelve un diagnóstico de la carga |
+| `conjuntos_disponibles` | Los datos del proyecto y los conjuntos de clientes cargados |
+| `diagnostico_conjunto` | El diagnóstico de un conjunto ya cargado |
+| `pendientes_clasificar` | Reportes sin familia de riesgo, con su descripción y las familias válidas |
+| `asignar_familias` | Guarda la familia que Claude asignó a cada reporte pendiente |
+
+Las herramientas de consulta, salvo el modelo, reciben `conjunto` para trabajar sobre los datos del cliente.
+
 ### Recursos
 
 `riesgos://taxonomia` (las 13 familias), `riesgos://metodologia` (escalas, semáforo y regla del modelo), `riesgos://resumen` y `riesgos://diccionario`.
@@ -48,12 +60,13 @@ Con la API, **tu código usa a Claude** (como en los capítulos 4 y 5). Con MCP,
 | `revision_mensual(mes)` | Pide los indicadores, redacta el informe con la estructura del capítulo 5 y verifica sus cifras antes de entregarlo |
 | `analizar_planta(planta)` | Cruza el detalle de la planta, la matriz por planta y sus casi graves; propone tres acciones según la jerarquía de controles |
 | `clasificar_con_taxonomia(descripcion)` | Asigna una de las 13 familias a un reporte nuevo y estima su potencial grave |
+| `diagnostico_cliente(ruta)` | Carga el archivo de un cliente, clasifica los pendientes y entrega un primer diagnóstico |
 
 ## Decisiones de diseño
 
 1. **Python calcula, Claude redacta.** Ninguna herramienta escribe texto ni llama a otro modelo: devuelven cifras. Así el informe mensual no cuesta nada extra y las cifras son las mismas del libro.
 2. **Cada informe se verifica.** Las instrucciones del servidor y la plantilla `revision_mensual` obligan a llamar a `verificar_cifras` antes de entregar. Si aparece una cifra que no existe, Claude la corrige.
-3. **Solo lectura.** Las herramientas declaran que no modifican nada y que siempre devuelven lo mismo (`readOnlyHint`, `idempotentHint`).
+3. **Lectura, salvo los datos del cliente.** Las herramientas de consulta declaran que no modifican nada (`readOnlyHint`). Solo `cargar_reportes` y `asignar_familias` escriben, y únicamente en la copia del cliente en `data/clientes/`: nunca tocan el archivo original ni los datos del proyecto.
 4. **Pensado para cómo escribe una persona.** Las herramientas entienden «minería», «Local 3» o «caidas», y si un valor no existe responden qué valores sirven, para que Claude se corrija solo.
 5. **El modelo avisa sus límites.** Si la descripción viene en español advierte que el modelo se entrenó en inglés; si el nivel real ya es grave, advierte que el potencial alto es casi obvio.
 6. **Local.** Los datos no salen del computador, salvo lo que Claude lee en la conversación. Es lo correcto para datos de clientes de una consultora.
@@ -89,9 +102,25 @@ Prueba hecha en Claude Code con la plantilla `/mcp__gestion-riesgos__revision_me
 - **El informe se presenta como borrador** para que el especialista lo revise y firme, y aclara que los datos son de plantas de Brasil.
 - **Costo de API: cero.** El chequeo y los cálculos corren en local, y la redacción la hace el Claude de la conversación.
 
+## Datos de un cliente
+
+Una consultora no trabaja con los datos de Kaggle sino con el Excel que le envía cada empresa, con sus propios nombres de columnas y su forma de registrar la gravedad. El servidor lo resuelve así:
+
+1. **Carga:** `cargar_reportes` reconoce columnas como «Fecha del evento», «Sede» o «Gravedad potencial»; convierte la gravedad escrita en números romanos, números o palabras (Leve, Grave, Muy grave), y lleva el tipo de riesgo de la empresa a las 13 familias. Devuelve un diagnóstico con lo que reconoció y lo que falta.
+2. **Clasificación en la conversación:** los reportes sin tipo de riesgo, o con «Otro», quedan «Sin clasificar». Claude los pide con `pendientes_clasificar`, los clasifica con la taxonomía y los guarda con `asignar_familias`. Es lo mismo que hizo la API en el capítulo 4, pero con el Claude de la conversación y sin costo adicional.
+3. **Las mismas herramientas:** con `conjunto="<nombre>"`, la matriz, la búsqueda y el informe mensual verificado funcionan sobre los datos del cliente.
+
+Se probó con un Excel **ficticio** de 160 reportes de 2025 en 4 sedes (`data/ejemplos/reportes_cliente_ficticio.xlsx`), creado para simular un archivo real y que no corresponde a ninguna empresa. El servidor reconoció las 9 columnas, encontró 55 % de potencial alto y 64 casi graves, y dejó 56 reportes para que Claude los clasificara.
+
+:::{admonition} Qué no se aplica a los datos de un cliente
+:class: note
+
+El modelo de potencial grave se entrenó con reportes en inglés de plantas de Brasil, así que no se usa con otros datos. Si el archivo no registra la gravedad potencial, la matriz usa la lesión real y el servidor avisa que no puede identificar casi graves.
+:::
+
 ## Cómo se probó
 
-- **24 pruebas automáticas** (`tests/`): 19 de la capa de servicio, que reproducen las cifras publicadas en el libro, y 5 de punta a punta, donde un cliente MCP arranca el servidor por *stdio*, lista lo que expone y llama a cada herramienta y plantilla.
+- **52 pruebas automáticas** (`tests/`): 19 de la capa de servicio, que reproducen las cifras publicadas en el libro; 5 de punta a punta, donde un cliente MCP arranca el servidor por *stdio*, lista lo que expone y llama a cada herramienta y plantilla; y 28 de la carga de datos de clientes, con el Excel ficticio y archivos CSV con otros formatos.
 - **MCP Inspector:** revisión manual de herramientas, recursos y plantillas. Mostró un caso real que se corrigió: algunos clientes envían la planta como número (`3`) y no como texto.
 - **Claude Code:** la conversación de arriba.
 
@@ -106,9 +135,3 @@ npx @modelcontextprotocol/inspector python mcp_server/server.py    # explorarlo 
 - **Claude Desktop:** agrega el servidor a `claude_desktop_config.json` con el comando `python` y la ruta a `mcp_server/server.py`.
 
 Las preguntas para probarlo y los detalles están en el README.
-
-## Límites y siguientes pasos
-
-- **Los datos son los del proyecto:** 425 accidentes públicos de Brasil. El siguiente paso útil para una consultora es una herramienta que cargue el CSV o Excel de un cliente y arme su matriz.
-- **Funciona solo en local.** Una versión remota (HTTP) permitiría conectarlo desde cualquier lugar, pero exige autenticación y cuidado con los datos. Para una demostración pública convendría usar solo cifras agregadas.
-- **El chequeo de cifras** confirma que ningún número es inventado, no que esté en el lugar correcto. El informe sigue siendo un borrador que el especialista revisa.

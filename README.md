@@ -149,7 +149,7 @@ Siguiente etapa: exponer el proyecto como servidor MCP para que Claude consulte 
 
 ```bash
 python src/entrenar_final.py     # vuelve a entrenar y guardar el modelo
-python -m pytest -q              # corre las pruebas (necesitan los datos de Kaggle en data/raw/)
+python -m pytest -q              # corre las pruebas (las del proyecto necesitan los datos de Kaggle en data/raw/)
 ```
 
 **Fase 2 (lista): servidor MCP local**
@@ -195,6 +195,21 @@ En Windows, si PowerShell bloquea `npx` («la ejecución de scripts está deshab
 
 **Fase 4 (lista): demostración y documentación**
 - Capítulo 6 del libro con la arquitectura, las decisiones de diseño y una conversación real en Claude Code: la plantilla `revision_mensual 2017-06` llamó a `indicadores_mes` y `verificar_cifras` y entregó el informe con sus 111 cifras verificadas, sin costo de API.
+
+**Fase 5 (lista): datos de un cliente en CSV o Excel**
+- `src/cliente.py` convierte el archivo de una empresa al formato del proyecto:
+  - Reconoce columnas con otros nombres («Fecha del evento», «Sede», «Descripción del incidente», «Gravedad potencial»…). Si no reconoce una, el error lista las columnas del archivo y explica cómo indicarla con el parámetro `columnas`.
+  - Convierte la gravedad escrita como I–VI, 1–6, «Nivel II» o palabras (Leve, Moderado, Serio, Grave, Muy grave).
+  - Lleva el tipo de riesgo de la empresa a las 13 familias. Lo que no encaja queda «Sin clasificar».
+  - Si el archivo no trae gravedad potencial, usa la lesión real y avisa que no se pueden identificar casi graves.
+- **5 herramientas nuevas:** `cargar_reportes`, `conjuntos_disponibles`, `diagnostico_conjunto`, `pendientes_clasificar` y `asignar_familias`. Los reportes «Sin clasificar» los clasifica el Claude de la conversación con la taxonomía, sin llamar a la API.
+- `consultar_matriz`, `detalle_planta`, `buscar_accidentes`, `meses_disponibles`, `indicadores_mes` y `verificar_cifras` reciben `conjunto="<nombre>"`; sin él usan los datos del proyecto. El modelo de potencial grave no se aplica a datos de clientes porque se entrenó con otros datos.
+- **Plantilla nueva** `diagnostico_cliente(ruta)`: carga el archivo, clasifica los pendientes y entrega calidad de los datos, riesgos prioritarios, sedes, casi graves y recomendaciones. `revision_mensual` y `analizar_planta` también aceptan `conjunto`.
+- Los conjuntos cargados se guardan en `data/clientes/`, que no se sube al repositorio.
+- **Archivo de prueba:** `data/ejemplos/reportes_cliente_ficticio.xlsx`, con 160 reportes **ficticios** de 2025 en 4 sedes. Lo genera `src/generar_ejemplo_cliente.py` y no corresponde a ninguna empresa real. Al cargarlo: 55 % de potencial alto, 64 casi graves y 56 reportes sin tipo de riesgo para clasificar.
+- `tests/test_cliente.py`: 28 pruebas que no necesitan los datos de Kaggle, incluida una de punta a punta por MCP.
+
+Prueba en Claude Code: «Usa la plantilla `diagnostico_cliente` con la ruta completa de `data/ejemplos/reportes_cliente_ficticio.xlsx`», o pídelo en tus palabras: «Carga este Excel y dime qué riesgos están en rojo».
 
 ## Resultado
 | Pregunta | Respuesta | Evidencia |

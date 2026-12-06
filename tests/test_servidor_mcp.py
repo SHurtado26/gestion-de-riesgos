@@ -18,7 +18,10 @@ DATOS = ROOT / "data" / "raw" / "IHMStefanini_industrial_safety_and_health_datab
 pytestmark = pytest.mark.skipif(not DATOS.exists(), reason="faltan los datos de Kaggle en data/raw/")
 
 HERRAMIENTAS = {"resumen_general", "consultar_matriz", "detalle_planta", "buscar_accidentes",
-                "predecir_potencial_grave", "meses_disponibles", "indicadores_mes", "verificar_cifras"}
+                "predecir_potencial_grave", "meses_disponibles", "indicadores_mes", "verificar_cifras",
+                "cargar_reportes", "conjuntos_disponibles", "diagnostico_conjunto", "pendientes_clasificar",
+                "asignar_familias"}
+ESCRIBEN = {"cargar_reportes", "asignar_familias"}       # solo escriben en data/clientes/
 RECURSOS = {"riesgos://taxonomia", "riesgos://metodologia", "riesgos://resumen", "riesgos://diccionario"}
 
 
@@ -45,7 +48,8 @@ def test_servidor_expone_herramientas_y_recursos():
         herramientas = (await sesion.list_tools()).tools
         assert {h.name for h in herramientas} == HERRAMIENTAS
         for h in herramientas:
-            assert h.description and h.annotations.readOnlyHint is True
+            assert h.description and h.annotations.readOnlyHint is (h.name not in ESCRIBEN)
+            assert h.annotations.destructiveHint is False
         recursos = (await sesion.list_resources()).resources
         assert {str(r.uri) for r in recursos} == RECURSOS
     asyncio.run(_sesion(trabajo))
@@ -95,7 +99,7 @@ def test_recursos_se_pueden_leer():
 def test_plantillas():
     async def trabajo(sesion, _):
         prompts = {p.name: p for p in (await sesion.list_prompts()).prompts}
-        assert set(prompts) == {"revision_mensual", "analizar_planta", "clasificar_con_taxonomia"}
+        assert set(prompts) == {"revision_mensual", "analizar_planta", "clasificar_con_taxonomia", "diagnostico_cliente"}
         rev = await sesion.get_prompt("revision_mensual", {"mes": "2017-06"})
         texto = rev.messages[0].content.text
         assert "indicadores_mes" in texto and "verificar_cifras" in texto and "## Recomendaciones" in texto
@@ -103,4 +107,9 @@ def test_plantillas():
         assert "detalle_planta" in pla and "jerarquía de controles" in pla
         cla = (await sesion.get_prompt("clasificar_con_taxonomia", {"descripcion": "Se cayó de la escalera"})).messages[0].content.text
         assert "Se cayó de la escalera" in cla and "Cargas suspendidas" in cla
+        rev_c = (await sesion.get_prompt("revision_mensual", {"mes": "2025-06", "conjunto": "demo"})).messages[0].content.text
+        assert 'conjunto="demo"' in rev_c
+        assert 'conjunto=' not in texto                 # sin conjunto: datos del proyecto
+        diag = (await sesion.get_prompt("diagnostico_cliente", {"ruta": "C:/x.xlsx"})).messages[0].content.text
+        assert "cargar_reportes" in diag and "asignar_familias" in diag
     asyncio.run(_sesion(trabajo))

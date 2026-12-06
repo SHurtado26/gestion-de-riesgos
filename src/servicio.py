@@ -2,6 +2,8 @@
 
 El servidor MCP (fase 2) solo envuelve estas funciones. Aquí no hay llamadas a la API:
 todo se calcula en Python con los datos del proyecto y el modelo guardado.
+Desde la fase 5, las consultas reciben `conjunto`: "proyecto" (los datos de Kaggle) o el
+nombre de un archivo de cliente cargado con `cargar_reportes` (ver src/cliente.py).
 Los errores de entrada se avisan con ValueError y un mensaje en español que dice
 qué valores se aceptan.
 """
@@ -18,6 +20,7 @@ import numpy as np
 import pandas as pd
 from statsmodels.stats.proportion import proportion_confint
 
+from src import cliente
 from src.clean import FAMILIAS
 from src.indicadores import datos_completos, indicadores, verificar
 from src.riesgo import (ESCALA_FRECUENCIA, ESCALA_SEVERIDAD, SEMAFORO, matriz_riesgos,
@@ -39,9 +42,21 @@ NIVELES = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6}
 
 
 # ---------------------------------------------------------------- carga y utilidades
+PROYECTO = "proyecto"
+
+
 @lru_cache(maxsize=1)
-def _datos() -> pd.DataFrame:
+def _proyecto() -> pd.DataFrame:
     return datos_completos()
+
+
+def _es_proyecto(conjunto: str | None) -> bool:
+    return conjunto is None or _clave(conjunto) in ("", PROYECTO)
+
+
+def _datos(conjunto: str | None = None) -> pd.DataFrame:
+    """Datos del proyecto o de un conjunto de cliente ya cargado."""
+    return _proyecto() if _es_proyecto(conjunto) else cliente.obtener(conjunto)
 
 
 @lru_cache(maxsize=1)
@@ -84,14 +99,20 @@ def _elegir(valor: str, opciones: dict[str, str] | list[str], que: str) -> str:
     return encontrado
 
 
-def _planta(valor: str) -> str:
-    plantas = sorted(_datos()["planta"].unique())
+def _planta(valor: str, conjunto: str | None = None) -> str:
+    plantas = sorted(_datos(conjunto)["planta"].unique())
     digitos = re.sub(r"\D", "", str(valor))
-    if digitos:
+    if digitos and _es_proyecto(conjunto):      # «3» o «Local 3» -> Local_03 (solo en el proyecto)
         candidata = f"Local_{int(digitos):02d}"
         if candidata in plantas:
             return candidata
-    return _elegir(valor, plantas, "Planta")
+    return _elegir(valor, plantas, "Planta" if _es_proyecto(conjunto) else "Sede")
+
+
+def _sector(valor: str, conjunto: str | None) -> str:
+    if _es_proyecto(conjunto):
+        return _elegir(valor, SECTORES, "Sector")
+    return _elegir(valor, sorted(_datos(conjunto)["sector"].astype(str).unique()), "Sector")
 
 
 def _tasa(serie: pd.Series) -> dict:
@@ -102,8 +123,10 @@ def _tasa(serie: pd.Series) -> dict:
 
 
 def _fila_accidente(r) -> dict:
+    origen = getattr(r, "id_origen", None)
     return {
-        "id_reporte": int(r.id_reporte), "fecha": f"{r.fecha:%Y-%m-%d}", "planta": r.planta,
+        "id_reporte": int(r.id_reporte),
+        **({"id_en_el_archivo": str(origen)} if isinstance(origen, str) and origen else {}), "fecha": f"{r.fecha:%Y-%m-%d}", "planta": r.planta,
         "sector": r.sector, "pais": r.pais, "tipo_trabajador": r.tipo_trabajador,
         "familia": r.familia_final,
         "origen_familia": "clasificada por IA" if r.clasificado_por_claude else "etiqueta original",
@@ -138,14 +161,15 @@ def resumen_general() -> dict:
     })
 
 
-def matriz(agrupar_por: str = "familia", sector: str | None = None, usar_clasificacion_ia: bool = True) -> dict:
+def matriz(agrupar_por: str = "familia", sector: str | None = None, usar_clasificacion_ia: bool = True,
+           conjunto: str | None = None) -> dict:
     """Matriz frecuencia × severidad potencial con semáforo, por familia de riesgo o por planta."""
     agrupar_por = _elegir(agrupar_por, {"familia": "familia", "familias": "familia",
                                         "planta": "planta", "plantas": "planta"}, "Agrupación")
-    df = _datos()
+    df = _datos(conjunto)
     meses = meses_observados(df)
     sector = (sector or "").strip() or None          # un campo vacío equivale a "todos los sectores"
-    sub = df if sector is None else df[df["sector"] == _elegir(sector, SECTORES, "Sector")]
+    sub = df if sector is None else df[df["sector"] == _sector(sector, conjunto)]
     nota = None
     if agrupar_por == "planta":
         col = "planta"
@@ -157,6 +181,11 @@ def matriz(agrupar_por: str = "familia", sector: str | None = None, usar_clasifi
         col = "familia_riesgo"
         nota = f"{int((sub[col] == 'Sin clasificar').sum())} reportes sin riesgo crítico quedan fuera de la matriz."
         sub = sub[sub[col] != "Sin clasificar"]
+    if col == "familia_final" and not _es_proyecto(conjunto):
+        pend = int((sub[col] == "Sin clasificar").sum())
+        if pend:
+            nota = (f"{pend} reportes siguen «Sin clasificar». Clasifícalos con pendientes_clasificar y "
+                    "asignar_familias para que la matriz quede completa.")
     m = matriz_riesgos(sub, col, meses)
     filas = [{
         "nombre": i, "accidentes": r.n, "accidentes_por_mes": round(r.por_mes, 2), "frecuencia": r.frecuencia,
@@ -165,6 +194,7 @@ def matriz(agrupar_por: str = "familia", sector: str | None = None, usar_clasifi
         "puntaje": r.puntaje, "semaforo": r.semaforo, "pocos_casos": bool(r.pocos_casos),
     } for i, r in m.iterrows()]
     return _json({
+        "conjunto": PROYECTO if _es_proyecto(conjunto) else cliente.nombre_valido(conjunto),
         "agrupado_por": agrupar_por, "sector": sector,
         "fuente_familias": ("etiqueta original + clasificación con IA" if col == "familia_final"
                             else "etiqueta original" if col == "familia_riesgo" else None),
@@ -173,10 +203,10 @@ def matriz(agrupar_por: str = "familia", sector: str | None = None, usar_clasifi
     })
 
 
-def detalle_planta(planta: str) -> dict:
-    """Perfil de una planta: accidentes, potencial alto, familias y casos recientes."""
-    nombre = _planta(planta)
-    df = _datos()
+def detalle_planta(planta: str, conjunto: str | None = None) -> dict:
+    """Perfil de una planta (o sede del cliente): accidentes, potencial alto, familias y casos recientes."""
+    nombre = _planta(planta, conjunto)
+    df = _datos(conjunto)
     p = df[df["planta"] == nombre]
     fila = matriz_riesgos(df, "planta", meses_observados(df)).loc[nombre]
     familias = (p.groupby("familia_final")["potencial_alto"].agg(accidentes="size", potencial_alto="sum")
@@ -200,15 +230,15 @@ def detalle_planta(planta: str) -> dict:
 def buscar_accidentes(planta: str | None = None, familia: str | None = None, sector: str | None = None,
                       potencial_alto: bool | None = None, casi_grave: bool | None = None,
                       desde: str | None = None, hasta: str | None = None, texto: str | None = None,
-                      limite: int = 10) -> dict:
+                      limite: int = 10, conjunto: str | None = None) -> dict:
     """Reportes que cumplen los filtros, del más reciente al más antiguo."""
-    df = _datos()
+    df = _datos(conjunto)
     if planta:
-        df = df[df["planta"] == _planta(planta)]
+        df = df[df["planta"] == _planta(planta, conjunto)]
     if familia:
         df = df[df["familia_final"] == _elegir(familia, FAMILIAS_VALIDAS, "Familia")]
     if sector:
-        df = df[df["sector"] == _elegir(sector, SECTORES, "Sector")]
+        df = df[df["sector"] == _sector(sector, conjunto)]
     if potencial_alto is not None:
         df = df[df["potencial_alto"] == bool(potencial_alto)]
     if casi_grave is not None:
@@ -226,7 +256,8 @@ def buscar_accidentes(planta: str | None = None, familia: str | None = None, sec
     filas = df.sort_values("fecha", ascending=False).head(limite)
     return _json({"coincidencias": len(df), "mostrados": len(filas),
                   "accidentes": [_fila_accidente(r) for r in filas.itertuples()],
-                  "nota": "Las descripciones están en inglés, como en el dataset original."})
+                  "nota": ("Las descripciones están en inglés, como en el dataset original." if _es_proyecto(conjunto)
+                           else "Descripciones tal como vienen en el archivo del cliente.")})
 
 
 # ---------------------------------------------------------------- modelo
@@ -274,27 +305,28 @@ def predecir_potencial_grave(descripcion: str, sector: str, planta: str, familia
 
 
 # ---------------------------------------------------------------- informe mensual
-def meses_disponibles() -> list[str]:
-    return sorted(_datos()["anio_mes"].unique().tolist())
+def meses_disponibles(conjunto: str | None = None) -> list[str]:
+    return sorted(_datos(conjunto)["anio_mes"].unique().tolist())
 
 
-def _mes(mes: str) -> str:
+def _mes(mes: str, conjunto: str | None = None) -> str:
     if not re.fullmatch(r"\d{4}-\d{2}", str(mes).strip()):
         raise ValueError(f"Mes inválido: «{mes}». Use AAAA-MM, por ejemplo 2017-06.")
     mes = str(mes).strip()
-    if mes not in meses_disponibles():
-        raise ValueError(f"No hay datos de {mes}. Meses disponibles: {meses_disponibles()[0]} a {meses_disponibles()[-1]}.")
+    meses = meses_disponibles(conjunto)
+    if mes not in meses:
+        raise ValueError(f"No hay datos de {mes}. Meses disponibles: {meses[0]} a {meses[-1]}.")
     return mes
 
 
-def indicadores_mes(mes: str) -> dict:
+def indicadores_mes(mes: str, conjunto: str | None = None) -> dict:
     """Cifras calculadas del mes para redactar el informe de seguimiento."""
-    return _json(indicadores(_datos(), _mes(mes)))
+    return _json(indicadores(_datos(conjunto), _mes(mes, conjunto)))
 
 
-def verificar_cifras(texto: str, mes: str) -> dict:
+def verificar_cifras(texto: str, mes: str, conjunto: str | None = None) -> dict:
     """Revisa que cada número del texto exista en los indicadores del mes."""
-    datos = indicadores_mes(mes)
+    datos = indicadores_mes(mes, conjunto)
     cuerpo = str(texto)
     malos = verificar(cuerpo, datos)
     total = len(re.findall(r"\d+(?:[.,]\d+)?", cuerpo))
@@ -302,6 +334,37 @@ def verificar_cifras(texto: str, mes: str) -> dict:
             "nota": ("Todas las cifras existen en los indicadores." if not malos else
                      "Corrige o elimina estas cifras: no salen de los indicadores del mes.")
             + " El chequeo no confirma que cada cifra esté en el lugar correcto."}
+
+
+# ---------------------------------------------------------------- datos de un cliente (fase 5)
+def cargar_reportes(ruta: str, nombre: str | None = None, hoja: str | None = None,
+                    columnas: dict[str, str] | None = None) -> dict:
+    """Carga un CSV o Excel de reportes de un cliente y devuelve el diagnóstico de la carga."""
+    if not Path(ruta).expanduser().exists():
+        raise ValueError(f"No encuentro el archivo «{ruta}». Usa la ruta completa.")
+    if nombre is not None and _es_proyecto(nombre):
+        raise ValueError("«proyecto» está reservado para los datos del libro; elige otro nombre.")
+    return _json(cliente.cargar(ruta, nombre, hoja, columnas))
+
+
+def conjuntos_disponibles() -> dict:
+    return {"proyecto": "425 accidentes de Kaggle (plantas de Brasil)", "clientes": cliente.conjuntos()}
+
+
+def diagnostico_conjunto(conjunto: str) -> dict:
+    return _json(cliente.diagnostico(conjunto))
+
+
+def pendientes_clasificar(conjunto: str, limite: int = 20) -> dict:
+    """Reportes del cliente que no encajaron en ninguna familia, para que Claude los clasifique."""
+    r = cliente.pendientes(conjunto, limite)
+    r["familias_validas"] = [f for f in FAMILIAS_VALIDAS if f != "Sin clasificar"]
+    return _json(r)
+
+
+def asignar_familias(conjunto: str, asignaciones: list[dict]) -> dict:
+    """Guarda las familias que Claude asignó (lista de {id_reporte, familia, peligro})."""
+    return _json(cliente.asignar(conjunto, asignaciones, FAMILIAS_VALIDAS))
 
 
 # ---------------------------------------------------------------- referencia
