@@ -151,6 +151,19 @@ python src/entrenar_final.py     # vuelve a entrenar y guardar el modelo
 python -m pytest -q              # corre las pruebas (necesitan los datos de Kaggle en data/raw/)
 ```
 
+**Fase 2 (lista): servidor MCP local**
+- `mcp_server/server.py` (FastMCP, transporte stdio). Todo se calcula en local; el servidor no llama a ninguna API.
+- **8 herramientas de solo lectura:** `resumen_general`, `consultar_matriz`, `detalle_planta`, `buscar_accidentes`, `predecir_potencial_grave`, `meses_disponibles`, `indicadores_mes` y `verificar_cifras`.
+- **4 recursos:** `riesgos://taxonomia`, `riesgos://metodologia`, `riesgos://resumen` y `riesgos://diccionario`.
+- Instrucciones del servidor para Claude: usar solo cifras de las herramientas y verificar las cifras de cualquier informe antes de entregarlo.
+- `tests/test_servidor_mcp.py`: un cliente MCP arranca el servidor por stdio, lista lo que expone y llama a cada herramienta.
+
+```bash
+python mcp_server/server.py                                        # arranca el servidor (lo hace el cliente MCP)
+npx @modelcontextprotocol/inspector python mcp_server/server.py    # explorarlo en MCP Inspector (requiere Node.js)
+```
+`.mcp.json` registra el servidor para Claude Code en esta carpeta. Está configurado con `py -3.13` (Windows); en otro sistema, cambia el comando por `python`.
+
 ## Resultado
 | Pregunta | Respuesta | Evidencia |
 |---|---|---|

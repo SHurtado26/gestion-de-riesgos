@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "gestion-riesgos": {
+      "command": "py",
+      "args": ["-3.13", "mcp_server/server.py"]
+    }
+  }
+}
