@@ -175,5 +175,71 @@ def recurso_diccionario() -> str:
 """
 
 
+# ---------------------------------------------------------------- plantillas (prompts)
+ESTRUCTURA_INFORME = (ROOT / "src" / "prompts" / "informe_mensual_v1.md").read_text(encoding="utf-8")
+ESTRUCTURA_INFORME = ESTRUCTURA_INFORME[ESTRUCTURA_INFORME.index("## Resumen del mes"):]
+
+
+@mcp.prompt(title="Revisión mensual de accidentalidad")
+def revision_mensual(mes: Mes) -> str:
+    """Prepara el informe mensual de seguimiento con cifras calculadas y verificadas."""
+    return f"""Prepara el informe mensual de seguimiento de accidentalidad de {mes} para el gerente de operaciones \
+y el coordinador de SST del cliente. Escribes como consultor en gestión de riesgos (GTC 45, ISO 45001).
+
+Sigue estos pasos en orden:
+1. Llama a `indicadores_mes` con mes="{mes}". Esas son las únicas cifras que puedes usar.
+2. Redacta el informe en español, en Markdown, con esta estructura y estas reglas:
+
+{ESTRUCTURA_INFORME}
+
+3. Llama a `verificar_cifras` con el texto completo del informe y mes="{mes}".
+4. Si alguna cifra aparece como no verificada, corrígela o elimínala y vuelve a verificar.
+5. Entrega el informe final y, al final, una línea con el resultado del chequeo \
+(cuántas cifras se revisaron y si todas coinciden). Recuerda que es un borrador para que el especialista lo revise y firme."""
+
+
+@mcp.prompt(title="Análisis de una planta")
+def analizar_planta(planta: Planta) -> str:
+    """Diagnóstico de riesgos de una planta con recomendaciones priorizadas."""
+    return f"""Haz un diagnóstico de riesgos de la planta {planta} para una consultora de seguridad industrial.
+
+1. Llama a `detalle_planta` con planta="{planta}".
+2. Llama a `consultar_matriz` con agrupar_por="planta" para comparar su severidad con las demás plantas.
+3. Llama a `buscar_accidentes` con planta="{planta}" y casi_grave=true (límite 5) para ver los casos leves que pudieron ser graves.
+
+Con esos resultados, responde en español:
+- **Diagnóstico** en tres frases: cómo está la planta frente al promedio y qué la distingue.
+- **Riesgos prioritarios**: las familias que más pesan y por qué, con cifras de las herramientas.
+- **Casos que muestran el patrón**: 2 o 3 casi graves, con la descripción traducida al español en una línea.
+- **Recomendaciones**: tres acciones priorizadas según la jerarquía de controles (eliminación, sustitución, \
+ingeniería, administrativos, EPP), indicando el nivel que usa cada una.
+- **Límites**: la frecuencia no es comparable sin horas trabajadas y los datos son de plantas de Brasil.
+
+Usa solo cifras que devuelvan las herramientas."""
+
+
+@mcp.prompt(title="Clasificar un reporte con la taxonomía")
+def clasificar_con_taxonomia(
+    descripcion: Annotated[str, Field(description="Descripción del accidente, en español o inglés.")],
+) -> str:
+    """Asigna la familia de riesgo a un reporte con las 13 familias del proyecto y estima su potencial."""
+    return f"""Clasifica este reporte de accidente con la taxonomía del proyecto.
+
+Descripción:
+\"\"\"{descripcion}\"\"\"
+
+{servicio.taxonomia()}
+
+Responde en español con:
+- **Familia**: exactamente una de la lista.
+- **Peligro concreto**: de 2 a 5 palabras.
+- **Confianza**: alta, media o baja.
+- **Justificación**: una frase que cite el hecho clave de la descripción.
+
+Después, si la descripción trae datos suficientes, llama a `predecir_potencial_grave` (traduce la descripción \
+al inglés para el modelo y pregunta los datos que falten, como planta, sector o nivel real, en vez de inventarlos) \
+e informa la probabilidad y si hay alerta, con sus advertencias."""
+
+
 if __name__ == "__main__":
     mcp.run()

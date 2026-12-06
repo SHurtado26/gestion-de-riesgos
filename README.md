@@ -164,6 +164,34 @@ npx @modelcontextprotocol/inspector python mcp_server/server.py    # explorarlo 
 ```
 `.mcp.json` registra el servidor para Claude Code en esta carpeta. Está configurado con `py -3.13` (Windows); en otro sistema, cambia el comando por `python`.
 
+En Windows, si PowerShell bloquea `npx` («la ejecución de scripts está deshabilitada»), usa `npx.cmd` en su lugar.
+
+**Fase 3 (lista): plantillas y conexión con Claude**
+- **3 plantillas (prompts):**
+  - `revision_mensual(mes)`: pide los indicadores, redacta el informe con la estructura del capítulo 5 y verifica sus cifras antes de entregarlo.
+  - `analizar_planta(planta)`: cruza el detalle de la planta, la matriz por planta y sus casi graves, y propone tres acciones según la jerarquía de controles.
+  - `clasificar_con_taxonomia(descripcion)`: clasifica un reporte nuevo con las 13 familias y, si hay datos, estima su potencial grave.
+- **Conexión con Claude Code:** abre una sesión nueva en esta carpeta, acepta el servidor `gestion-riesgos` cuando lo pida y verifica con `/mcp` que aparezca conectado.
+- **Conexión con Claude Desktop:** agrega esto a `claude_desktop_config.json` (ajusta la ruta) y reinicia la aplicación:
+
+```json
+{
+  "mcpServers": {
+    "gestion-riesgos": {
+      "command": "py",
+      "args": ["-3.13", "C:\\ruta\\al\\proyecto\\mcp_server\\server.py"]
+    }
+  }
+}
+```
+
+**Preguntas para probarlo:**
+- «¿Qué plantas están peor y por qué?»
+- «Compara la matriz de riesgos con y sin la clasificación de la IA.»
+- «Muéstrame tres casi graves de caídas y tradúcelos.»
+- «Un operador resbaló en una rampa mojada de la planta 3 y se golpeó la rodilla, lesión leve. ¿Debería generar alerta?»
+- «Haz la revisión mensual de junio de 2017.» (o la plantilla `revision_mensual`)
+
 ## Resultado
 | Pregunta | Respuesta | Evidencia |
 |---|---|---|

@@ -90,3 +90,17 @@ def test_recursos_se_pueden_leer():
         met = json.loads((await sesion.read_resource("riesgos://metodologia")).contents[0].text)
         assert len(met["semaforo"]) == 3
     asyncio.run(_sesion(trabajo))
+
+
+def test_plantillas():
+    async def trabajo(sesion, _):
+        prompts = {p.name: p for p in (await sesion.list_prompts()).prompts}
+        assert set(prompts) == {"revision_mensual", "analizar_planta", "clasificar_con_taxonomia"}
+        rev = await sesion.get_prompt("revision_mensual", {"mes": "2017-06"})
+        texto = rev.messages[0].content.text
+        assert "indicadores_mes" in texto and "verificar_cifras" in texto and "## Recomendaciones" in texto
+        pla = (await sesion.get_prompt("analizar_planta", {"planta": "Local_03"})).messages[0].content.text
+        assert "detalle_planta" in pla and "jerarquía de controles" in pla
+        cla = (await sesion.get_prompt("clasificar_con_taxonomia", {"descripcion": "Se cayó de la escalera"})).messages[0].content.text
+        assert "Se cayó de la escalera" in cla and "Cargas suspendidas" in cla
+    asyncio.run(_sesion(trabajo))
