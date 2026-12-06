@@ -137,6 +137,20 @@ jupyter notebook notebooks/
 ```
 3. Para construir el libro web localmente: `pip install "jupyter-book<2"` y `jupyter-book build .` (el resultado queda en `_build/html`). En GitHub se publica solo con `.github/workflows/deploy-book.yml`.
 
+## Servidor MCP (en construcción)
+Siguiente etapa: exponer el proyecto como servidor MCP para que Claude consulte la matriz, busque reportes, prediga el potencial grave y prepare el informe mensual con las cifras reales.
+
+**Fase 1 (lista): capa de servicio y modelo guardado**
+- `src/servicio.py`: funciones que devuelven datos listos para JSON, sin llamadas a la API: `resumen_general`, `matriz`, `detalle_planta`, `buscar_accidentes`, `predecir_potencial_grave`, `indicadores_mes`, `verificar_cifras`, `taxonomia` y `metodologia`. Aceptan nombres en español y avisan con mensajes claros cuando un valor no existe.
+- `src/entrenar_final.py`: reentrena el modelo elegido en el capítulo 3 con los 425 accidentes y lo guarda en `modelos/potencial_grave.joblib`, con su umbral (≥ 80 % de recall fuera de muestra). Las métricas de referencia siguen siendo las de la prueba en 2017.
+- `src/indicadores.py`: indicadores mensuales y verificación de cifras, compartidos por el informe automático y el servidor.
+- `tests/test_servicio.py`: 19 pruebas que reproducen las cifras publicadas (425 accidentes, 4 → 7 riesgos en rojo, junio de 2017, etc.).
+
+```bash
+python src/entrenar_final.py     # vuelve a entrenar y guardar el modelo
+python -m pytest -q              # corre las pruebas (necesitan los datos de Kaggle en data/raw/)
+```
+
 ## Resultado
 | Pregunta | Respuesta | Evidencia |
 |---|---|---|

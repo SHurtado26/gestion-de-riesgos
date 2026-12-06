@@ -11,7 +11,6 @@ from sklearn.metrics import (average_precision_score, f1_score, precision_score,
 from sklearn.model_selection import GridSearchCV, StratifiedKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from xgboost import XGBClassifier
 
 SEMILLA = 42
 OBJETIVO = "potencial_alto"
@@ -46,6 +45,7 @@ def _cv():
 
 def candidatos(pos_weight: float):
     """Modelos a comparar: (nombre, pipeline, rejilla de hiperparámetros)."""
+    from xgboost import XGBClassifier  # solo se necesita al comparar modelos (capítulo 3)
     lr = lambda: LogisticRegression(class_weight="balanced", max_iter=5000)
     return [
         ("Siempre 'no grave'", Pipeline([("prep", preprocesador(texto=False)),

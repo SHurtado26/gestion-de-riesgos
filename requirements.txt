@@ -12,3 +12,6 @@ plotly
 xgboost
 anthropic
 python-dotenv
+joblib
+pytest
+mcp
