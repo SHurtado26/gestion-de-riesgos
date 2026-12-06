@@ -18,7 +18,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
   - ¿Qué riesgos y qué condiciones concentran los accidentes con **potencial de lesión grave**?
   - ¿Se puede **predecir ese potencial** a partir del reporte inicial?
   - ¿Puede la **API de Claude** clasificar los reportes sin categoría y **redactar el informe de seguimiento**?
-- Herramientas: `Python`, `pandas`, `scikit-learn`, `XGBoost`, `statsmodels`, `Plotly` y la API de Claude.
+- Herramientas: `Python`, `pandas`, `scikit-learn`, `XGBoost`, `statsmodels`, `Plotly`, la API de Claude y un servidor MCP.
 - Es un **proyecto personal e independiente**, pensado para el trabajo de consultoras en gestión de riesgos como **Organiza OEC** (Barranquilla). No fue encargado por Organiza ni usa datos de la empresa ni de sus clientes.
 :::
 
@@ -33,6 +33,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 - **Un modelo simple detecta 4 de cada 5 accidentes con potencial grave** en datos de 2017 que nunca vio (recall 82 %, PR-AUC 0,83 frente a 0,43 al azar).
 - **Claude clasifica los reportes con acuerdo sustancial con los expertos** (kappa 0,65) y asigna categoría al 78 % de los reportes sin clasificar, por US$ 0,14 en total. Con esos reportes clasificados, **siete familias de riesgo pasan a rojo**: la matriz original subestimaba el riesgo.
 - **El informe mensual de seguimiento se genera solo:** Python calcula los indicadores, Claude redacta y un chequeo automático verificó las 112 cifras del informe de ejemplo. Todo el proceso cuesta menos de US$ 0,10 por cliente al mes.
+- **Claude puede consultar el análisis conversando:** un servidor MCP expone la matriz, la búsqueda de reportes, el modelo y el informe mensual como herramientas, y cada informe que redacta Claude se verifica cifra por cifra.
 :::
 
 **¿Prefieres una versión sin tecnicismos?** Abre el [resumen interactivo](https://shurtado26.github.io/gestion-de-riesgos/resumen.html).
@@ -47,6 +48,7 @@ Estudiante de Ciencia de Datos, Universidad del Norte · [github.com/SHurtado26]
 | [3. Modelo de potencial grave](notebooks/03_modelo.ipynb) | Completado |
 | [4. Clasificación de riesgos con Claude](notebooks/04_clasificacion_claude.ipynb) | Completado |
 | [5. Informe automático y tablero](notebooks/05_informe_automatico.ipynb) | Completado |
+| [6. Servidor MCP: Claude usa las herramientas](mcp.md) | Completado |
 | [Conclusiones](conclusiones.md) | Completado |
 
 **Datos:** *Industrial Safety and Health Analytics Database* (IHM Stefanini), [Kaggle](https://www.kaggle.com/datasets/ihmstefanini/industrial-safety-and-health-analytics-database). Plantas de Brasil, ene. 2016 – jul. 2017. El proyecto demuestra el método; no describe empresas colombianas.

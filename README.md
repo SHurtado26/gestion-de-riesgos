@@ -137,7 +137,8 @@ jupyter notebook notebooks/
 ```
 3. Para construir el libro web localmente: `pip install "jupyter-book<2"` y `jupyter-book build .` (el resultado queda en `_build/html`). En GitHub se publica solo con `.github/workflows/deploy-book.yml`.
 
-## Servidor MCP (en construcción)
+## Servidor MCP
+📖 Capítulo 6 del libro: https://shurtado26.github.io/gestion-de-riesgos/mcp.html
 Siguiente etapa: exponer el proyecto como servidor MCP para que Claude consulte la matriz, busque reportes, prediga el potencial grave y prepare el informe mensual con las cifras reales.
 
 **Fase 1 (lista): capa de servicio y modelo guardado**
@@ -191,6 +192,9 @@ En Windows, si PowerShell bloquea `npx` («la ejecución de scripts está deshab
 - «Muéstrame tres casi graves de caídas y tradúcelos.»
 - «Un operador resbaló en una rampa mojada de la planta 3 y se golpeó la rodilla, lesión leve. ¿Debería generar alerta?»
 - «Haz la revisión mensual de junio de 2017.» (o la plantilla `revision_mensual`)
+
+**Fase 4 (lista): demostración y documentación**
+- Capítulo 6 del libro con la arquitectura, las decisiones de diseño y una conversación real en Claude Code: la plantilla `revision_mensual 2017-06` llamó a `indicadores_mes` y `verificar_cifras` y entregó el informe con sus 111 cifras verificadas, sin costo de API.
 
 ## Resultado
 | Pregunta | Respuesta | Evidencia |

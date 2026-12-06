@@ -144,6 +144,7 @@ def matriz(agrupar_por: str = "familia", sector: str | None = None, usar_clasifi
                                         "planta": "planta", "plantas": "planta"}, "Agrupación")
     df = _datos()
     meses = meses_observados(df)
+    sector = (sector or "").strip() or None          # un campo vacío equivale a "todos los sectores"
     sub = df if sector is None else df[df["sector"] == _elegir(sector, SECTORES, "Sector")]
     nota = None
     if agrupar_por == "planta":
