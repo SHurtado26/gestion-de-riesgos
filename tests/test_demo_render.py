@@ -54,7 +54,7 @@ def test_portada_y_subida(demo):
     assert f"{demo}/mcp" in portada and "ficticios" in portada
     with EJEMPLO.open("rb") as f:
         r = httpx.post(f"{demo}/subir", files={"archivo": (EJEMPLO.name, f)})
-    assert r.status_code == 200 and "Archivo cargado" in r.text and "55.0 %" in r.text
+    assert r.status_code == 200 and "Archivo cargado" in r.text and "55,0 %" in r.text
     r = httpx.post(f"{demo}/subir", files={"archivo": ("x.csv", b"a,b\n1,2\n")})
     assert "No encontré columnas" in r.text and "Renombra" in r.text
     r = httpx.post(f"{demo}/subir", files={"archivo": ("x.pdf", b"%PDF")})
