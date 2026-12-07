@@ -138,6 +138,8 @@ jupyter notebook notebooks/
 3. Para construir el libro web localmente: `pip install "jupyter-book<2"` y `jupyter-book build .` (el resultado queda en `_build/html`). En GitHub se publica solo con `.github/workflows/deploy-book.yml`.
 
 ## Servidor MCP
+📄 Versión sin tecnicismos de todo el proyecto, como propuesta: https://shurtado26.github.io/gestion-de-riesgos/proyecto.html
+
 📖 Capítulo 6 del libro: https://shurtado26.github.io/gestion-de-riesgos/mcp.html
 Siguiente etapa: exponer el proyecto como servidor MCP para que Claude consulte la matriz, busque reportes, prediga el potencial grave y prepare el informe mensual con las cifras reales.
 
